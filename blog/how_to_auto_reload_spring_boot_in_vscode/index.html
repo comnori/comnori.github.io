@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/bear.svg"><title>vscode에서 스프링 부트를 자동으로 다시 로드하는 방법 · comnori</title><link rel="canonical" href="https://comnori.github.io/blog/how_to_auto_reload_spring_boot_in_vscode/"><script>
+      function updateLight(mode) {
+        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const root = document.documentElement
+        root.dataset.mode = mode
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+      }
+      try {
+        updateLight(localStorage.getItem("light") || "auto")
+      } catch {
+        updateLight("auto")
+      }
+    </script><link rel="stylesheet" href="/_astro/Layout.BXGHB5ls.css"></head> <body> <header> <a class="brand" href="/"> <img src="/bear.svg" alt="" width="39" height="36">
+comnori
+</a> <nav> <a href="/">
+홈
+</a> <a href="/#philosophy">소개</a> <a href="/blog/" aria-current="page">
+블로그
+</a> <details> <summary aria-label="시간대 설정"> <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun day" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon night" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"> <path d="m6 9 6 6 6-6"></path>  </svg> </summary> <div class="modes"> <button data-light="auto"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"> <rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line>  </svg> 서울 시간 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="day"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> 낮 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="night"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> 밤 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button> </div> </details> </nav> </header>  <article> <time>2024-01-10</time> <h1>vscode에서 스프링 부트를 자동으로 다시 로드하는 방법</h1> <p>VSCode에서 Java 프로젝트를 개발할 때, 자동 빌드 후 Spring 리로드가 되지 않는 것은 매우 불편한 문제이다.
+이를 해결하기 위해 일반적으로 <a href="https://blog.gradle.org/introducing-continuous-build">Gradle continuous</a>를 사용한다.</p>
+<p><strong>Terminal 1</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">gradle</span><span style="color:#9ECBFF"> build</span><span style="color:#79B8FF"> -t</span></span></code></pre>
+<p><strong>Terminal 2</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">gradle</span><span style="color:#9ECBFF"> bootRun</span></span></code></pre>
+<p><code>Terminal 1</code>은 한 번만 구동하면 되지만, 매번 하는 것이 불편한 것은 사실이다.</p>
+<p>이 문제를 해결하기 위한 한 가지 방법은 VSCode의 <code>launch</code>의 <code>compounds</code>를 사용하는 것이다. <code>compounds</code>는 여러 개의 <code>launch</code>을 하나로 묶어서 실행할 수 있는 기능이다.</p>
+<h2 id="해결-방안">해결 방안</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  &quot;version&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;0.2.0&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  &quot;configurations&quot;</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;name&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;Spring Boot-BaseApplication&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;type&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;java&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;request&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;launch&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;cwd&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;${workspaceFolder}&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;mainClass&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;kr.co.findthebest.Application&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;projectName&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;workspace&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;args&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;envFile&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;${workspaceFolder}/.env&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;encoding&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;UTF-8&quot;</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;name&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;Run gradle continuous&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;type&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;node-terminal&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;command&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;gradle build --warning-mode=all -t --parallel --build-cache --configuration-cache&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;request&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;launch&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;cwd&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;${workspaceFolder}&quot;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  ],</span></span>
+<span class="line"><span style="color:#79B8FF">  &quot;compounds&quot;</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;name&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">&quot;Auto build&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;configurations&quot;</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#9ECBFF">        &quot;Run gradle start&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">        &quot;Spring Boot-BaseApplication&quot;</span></span>
+<span class="line"><span style="color:#E1E4E8">      ],</span></span>
+<span class="line"><span style="color:#79B8FF">      &quot;stopAll&quot;</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<blockquote>
+<p>위와 같이 <code>launch.json</code>을 수정하면, <code>Auto build</code>라는 이름의 <code>compounds</code>를 생성할 수 있다.</p>
+<p>이 <code>compounds</code>를 실행하면, <code>Run gradle continuous</code>와 <code>Spring Boot-BaseApplication</code>이 순차적으로 실행된다.</p>
+</blockquote>
+<p>이 방법은 터미널을 각각 기동해야 하던 것을 한번에 기동함으로서 번거로움을 없앨 수 있습니다.</p>
+<p>또 다른 방법은 task를 추가하여 <code>launch</code>에서 <code>preLaunchTask</code> 기능을 사용하는 것이지만 백그라운드 패턴 매치가 매끄럽지 않기 때문에 특정 상황에서의 실패 가능성도 줄일 수 있다.</p>
+<h2 id="결론">결론</h2>
+<p>VSCode에서 Java 프로젝트를 개발할 때, 자동 빌드 후 Spring 리로드를 위한 방법으로 <code>compounds</code>를 사용하는 것이 효과적이다.</p>
+<p>이 방법을 사용하면, 번거로운 작업을 줄일 수 있습니다.</p>
+<h2 id="related-links">Related links</h2>
+<ul>
+<li><a href="https://blog.gradle.org/introducing-continuous-build">Introducing Continuous Build Execution</a></li>
+<li><a href="https://code.visualstudio.com/docs/editor/debugging#_compound-launch-configurations">Compound launch configurations</a></li>
+<li><a href="https://code.visualstudio.com/docs/editor/tasks">Integrate with External Tools via Tasks</a></li>
+</ul> <a href="/blog/">← 글 목록</a>  </article>  <script>
+      const menu = document.querySelector("details")
+      document.addEventListener("click", e => {
+        const mode = e.target.closest("[data-light]")?.dataset.light
+        if (mode) {
+          updateLight(mode)
+          try {
+            localStorage.setItem("light", mode)
+          } catch {}
+        }
+        if (mode || !menu.contains(e.target)) menu.open = false
+      })
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") menu.open = false
+      })
+      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+    </script> </body> </html>

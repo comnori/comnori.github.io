@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/bear.svg"><title>ORM을 통한 Entity 자동 생성 시 Table 및 Column Comment 추가 가이드 · comnori</title><link rel="canonical" href="https://comnori.github.io/blog/guide-to-adding-comment-to-table-and-columns/"><script>
+      function updateLight(mode) {
+        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const root = document.documentElement
+        root.dataset.mode = mode
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+      }
+      try {
+        updateLight(localStorage.getItem("light") || "auto")
+      } catch {
+        updateLight("auto")
+      }
+    </script><link rel="stylesheet" href="/_astro/Layout.BXGHB5ls.css"></head> <body> <header> <a class="brand" href="/"> <img src="/bear.svg" alt="" width="39" height="36">
+comnori
+</a> <nav> <a href="/">
+홈
+</a> <a href="/#philosophy">소개</a> <a href="/blog/" aria-current="page">
+블로그
+</a> <details> <summary aria-label="시간대 설정"> <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun day" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon night" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"> <path d="m6 9 6 6 6-6"></path>  </svg> </summary> <div class="modes"> <button data-light="auto"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"> <rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line>  </svg> 서울 시간 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="day"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> 낮 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="night"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> 밤 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button> </div> </details> </nav> </header>  <article> <time>2024-02-19</time> <h1>ORM을 통한 Entity 자동 생성 시 Table 및 Column Comment 추가 가이드</h1> <h2 id="개요">개요</h2>
+<p>본 문서는 Java 백엔드 개발에서 ORM을 사용하여 Entity 자동 생성 시 Table 및 Column에 Comment를 추가하는 방법에 대한 가이드입니다.</p>
+<h2 id="문제">문제</h2>
+<ul>
+<li>개발자는 주석을 통해 컬럼의 의미를 파악할 수 있지만, Data 담당자는 소스 코드를 직접 확인하거나 개발자에게 문의해야 하는 번거로움이 발생합니다.</li>
+<li>이를 해결하기 위해 주석과 Column comment를 동시에 활용하고자 하는 경우, 프레임워크 의존성, 효율성 저하, 휴먼 에러 등의 문제가 발생할 수 있습니다.</li>
+</ul>
+<h2 id="해결책">해결책</h2>
+<ul>
+<li>JPA 3.2에서 도입된 <code>comment</code> 속성을 사용하여 Table 및 Column에 Comment를 추가합니다.</li>
+<li>Hibernate의 <code>@Comment</code> 어노테이션과 JPA 3.2의 <code>comment</code> 속성을 함께 활용하여 향후 버전 업그레이드 시 자동 리팩토링을 가능하게 합니다.</li>
+</ul>
+<h2 id="핵심-내용">핵심 내용</h2>
+<ol>
+<li>JPA 3.2의 <code>comment</code> 속성</li>
+</ol>
+<ul>
+<li>JPA 3.2부터 Table 및 Column 어노테이션에 <code>comment</code> 속성이 추가되었습니다.</li>
+<li>이 속성을 사용하여 Table 및 Column에 대한 설명을 직접 지정할 수 있습니다.</li>
+</ul>
+<ol start="2">
+<li>Hibernate <code>@Comment</code> 어노테이션</li>
+</ol>
+<ul>
+<li>Hibernate에서 제공하는 <code>@Comment</code> 어노테이션을 사용하여 Column에 대한 설명을 추가할 수 있습니다.</li>
+<li>JPA 3.2를 지원하지 않는 환경에서 유용합니다.</li>
+</ul>
+<ol start="3">
+<li>향후 버전 업그레이드를 위한 자동 리팩토링</li>
+</ol>
+<ul>
+<li>OpenRewrite와 같은 도구를 사용하여 Hibernate <code>@Comment</code> 어노테이션을 JPA 3.2의 <code>comment</code> 속성으로 자동 변환할 수 있습니다.</li>
+<li>향후 Spring Data JPA 및 Hibernate의 JPA 3.2 버전 지원 시 코드를 손쉽게 업그레이드할 수 있습니다.</li>
+</ul>
+<h2 id="코드-예시">코드 예시</h2>
+<h3 id="jpa-31--hibernate">JPA 3.1 + Hibernate</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="java"><code><span class="line"><span style="color:#E1E4E8">@</span><span style="color:#F97583">Column</span></span>
+<span class="line"><span style="color:#E1E4E8">@</span><span style="color:#F97583">Comment</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">value</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> &quot;잠금 여부&quot;</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">private</span><span style="color:#F97583"> boolean</span><span style="color:#E1E4E8"> accountNonLocked </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">;</span></span></code></pre>
+<h3 id="jpa-32">JPA 3.2</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="java"><code><span class="line"><span style="color:#E1E4E8">@</span><span style="color:#F97583">Column</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">comment</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> &quot;잠금 여부&quot;</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">private</span><span style="color:#F97583"> boolean</span><span style="color:#E1E4E8"> accountNonLocked </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">;</span></span></code></pre>
+<h2 id="참고-자료">참고 자료</h2>
+<ul>
+<li>Jakarta Persistence™ 3.2: <a href="https://projects.eclipse.org/projects/ee4j.jpa/releases/3.2">https://projects.eclipse.org/projects/ee4j.jpa/releases/3.2</a></li>
+<li>Migrate to JPA 3.2: <a href="https://hibernate.atlassian.net/browse/HHH-17377">https://hibernate.atlassian.net/browse/HHH-17377</a></li>
+<li>OpenRewrite: <a href="https://docs.openrewrite.org/">https://docs.openrewrite.org/</a></li>
+</ul> <a href="/blog/">← 글 목록</a>  </article>  <script>
+      const menu = document.querySelector("details")
+      document.addEventListener("click", e => {
+        const mode = e.target.closest("[data-light]")?.dataset.light
+        if (mode) {
+          updateLight(mode)
+          try {
+            localStorage.setItem("light", mode)
+          } catch {}
+        }
+        if (mode || !menu.contains(e.target)) menu.open = false
+      })
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") menu.open = false
+      })
+      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+    </script> </body> </html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/bear.svg"><title>Devcontainer 를 사용합시다. · comnori</title><link rel="canonical" href="https://comnori.github.io/blog/use-devcontainer/"><script>
+      function updateLight(mode) {
+        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const root = document.documentElement
+        root.dataset.mode = mode
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+      }
+      try {
+        updateLight(localStorage.getItem("light") || "auto")
+      } catch {
+        updateLight("auto")
+      }
+    </script><link rel="stylesheet" href="/_astro/Layout.BXGHB5ls.css"></head> <body> <header> <a class="brand" href="/"> <img src="/bear.svg" alt="" width="39" height="36">
+comnori
+</a> <nav> <a href="/">
+홈
+</a> <a href="/#philosophy">소개</a> <a href="/blog/" aria-current="page">
+블로그
+</a> <details> <summary aria-label="시간대 설정"> <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun day" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon night" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"> <path d="m6 9 6 6 6-6"></path>  </svg> </summary> <div class="modes"> <button data-light="auto"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"> <rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line>  </svg> 서울 시간 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="day"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> 낮 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="night"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> 밤 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button> </div> </details> </nav> </header>  <article> <time>2024-01-06</time> <h1>Devcontainer 를 사용합시다.</h1> <h1 id="what-is-a-devcontainer">What is a Devcontainer</h1>
+<blockquote>
+<p>프로덕션 워크로드를 컨테이너화하는 것이 일반화됨에 따라 지속적인 통합, 테스트 자동화, 모든 기능을 갖춘 코딩 환경을 포함하여 배포 이상의 시나리오에 컨테이너를 사용하는 개발자가 늘어나고 있습니다.</p>
+<p>각 시나리오의 요구 사항은 단순한 단일 컨테이너 환경부터 복잡하고 조율된 다중 컨테이너 설정까지 다양할 수 있습니다. 개발 컨테이너 사양(또는 줄여서 Dev 컨테이너 사양)은 다른 오케스트레이터 형식을 만들려고 시도하는 대신 일반적인 개발 관련 설정, 도구 및 구성을 위한 메타데이터로 기존 형식을 강화하는 방법을 모색합니다.</p>
+</blockquote>
+<h2 id="why-use-a-devcontainer">Why use a Devcontainer</h2>
+<h3 id="pros">Pros</h3>
+<h4 id="개발환경의-형상관리">개발환경의 형상관리</h4>
+<p>아래와 같은 상황은 우리에게 간간히 일어납니다.</p>
+<ol>
+<li>
+<p>Case1</p>
+<blockquote>
+<p>신규 개발자가 입사</p>
+<p>개발 환경 구축 메뉴얼을 제공</p>
+<p>개발 구축 메뉴얼의 Java / Node 상이한 버전 혹은 배포판을 설치</p>
+</blockquote>
+</li>
+<li>
+<p>Case2</p>
+<blockquote>
+<p>보안 및 신규 기능 추가를 위해 Java / Node 의 버전이 변경</p>
+<p>E-Mail, 메신저, 구두로 통해 공지 전달</p>
+<p>적용/미적용 인력에 따른 이슈 발생</p>
+</blockquote>
+</li>
+</ol>
+<p><code>devcontainer</code> 는 Code base로 작동하기 때문에 변경사항에 대한 전파 및 적용이 매우 손쉬움.</p>
+<h4 id="프로젝트별-개발-환경-설정-가능">프로젝트별 개발 환경 설정 가능</h4>
+<p>프로젝트별로 컨테이너 구성이 가능하기 때문에 <code>nvm</code>, <code>sdkman</code> 과 같은 별도의 도구를 사용하지 않아도 됩니다.</p>
+<h4 id="실제-환경과-동일">실제 환경과 동일</h4>
+<p>운영 환경과 동일한 환경하에 개발이 가능합니다.</p>
+<h4 id="원격-연결을-통한-개발-기기-리소스-감소">원격 연결을 통한 개발 기기 리소스 감소</h4>
+<p><code>devcontainer</code> 를 k8s 혹은 Docker host에 실행 수 원격으로 접속하여 작업이 가능합니다.</p>
+<p>이로서 Local 개발 머신의 사양이 부족해도 원할하게 작업이 가능합니다.</p>
+<p>또한 LiveServer를 통해 동시 작업도 가능합니다.</p>
+<h4 id="동일한-경험">동일한 경험</h4>
+<p><code>devcontainer</code> 내부에서 작업하기 때문에 사용자 또는 개발/운영환경 마다 다른 Folder path에 대해서 신경 쓸 필요가 없습니다.
+확장 및 설정조차 일률적으로 적용이 가능하기 때문에 사용자 또는 환경에 따른 Risk가 줄어 듭니다.</p>
+<h3 id="cons">Cons</h3>
+<h4 id="더-많은-리소스-사용">더 많은 리소스 사용</h4>
+<p>마법의 은탄환 처럼 만능은 아닙니다. Local 환경에 Docker가 필수적으로 설치되야 함으로서 좀 더 많은 리소스가 사용됩니다. 이로인해 랩탑의 경우에는 배터리의 소모가 커지는 문제가 발생합니다.</p>
+<h4 id="네트워크-연결로-인한-지연">네트워크 연결로 인한 지연</h4>
+<p>컨테이너 내부에서 Intellisense 등의 기능을 사용하기 위해서는 컨테이너와 로컬 컴퓨터 간의 네트워크 통신이 필요하기 때문에, 네트워크 지연이 발생할 수 있습니다.</p>
+<h2 id="next-story">Next story</h2>
+<p>다음 편에서는 <code>devcontainer</code>를 어떻게 사용하는 지 알아봅시다.</p>
+<h2 id="related-links">Related Links</h2>
+<ul>
+<li><a href="https://containers.dev/">devcontainer</a></li>
+</ul> <a href="/blog/">← 글 목록</a>  </article>  <script>
+      const menu = document.querySelector("details")
+      document.addEventListener("click", e => {
+        const mode = e.target.closest("[data-light]")?.dataset.light
+        if (mode) {
+          updateLight(mode)
+          try {
+            localStorage.setItem("light", mode)
+          } catch {}
+        }
+        if (mode || !menu.contains(e.target)) menu.open = false
+      })
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") menu.open = false
+      })
+      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+    </script> </body> </html>

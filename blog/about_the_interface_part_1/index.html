@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/bear.svg"><title>Java의 인터페이스에 대한 설명 Part1. · comnori</title><link rel="canonical" href="https://comnori.github.io/blog/about_the_interface_part_1/"><script>
+      function updateLight(mode) {
+        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const root = document.documentElement
+        root.dataset.mode = mode
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+      }
+      try {
+        updateLight(localStorage.getItem("light") || "auto")
+      } catch {
+        updateLight("auto")
+      }
+    </script><link rel="stylesheet" href="/_astro/Layout.BXGHB5ls.css"></head> <body> <header> <a class="brand" href="/"> <img src="/bear.svg" alt="" width="39" height="36">
+comnori
+</a> <nav> <a href="/">
+홈
+</a> <a href="/#philosophy">소개</a> <a href="/blog/" aria-current="page">
+블로그
+</a> <details> <summary aria-label="시간대 설정"> <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun day" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon night" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"> <path d="m6 9 6 6 6-6"></path>  </svg> </summary> <div class="modes"> <button data-light="auto"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"> <rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line>  </svg> 서울 시간 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="day"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> 낮 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="night"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> 밤 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button> </div> </details> </nav> </header>  <article> <time>2025-02-16</time> <h1>Java의 인터페이스에 대한 설명 Part1.</h1> <h1 id="java의-인터페이스에-대한-설명-part1">Java의 인터페이스에 대한 설명 Part1</h1>
+<h2 id="1-인터페이스란">1. 인터페이스란?</h2>
+<p><strong>인터페이스(Interface)</strong> 는 모듈 간의 연결 규약을 정의하는 개념입니다.
+쉽게 말해, <strong>어떤 입력값을 받고 어떤 출력값을 반환할 것인지</strong>를 약속하는 역할을 합니다.</p>
+<p>인터페이스를 설계할 때는 <strong>“무엇을 주고받을지”</strong> 에 초점을 맞추며,
+실제 내부 동작(로직)은 고려하지 않습니다.</p>
+<h3 id="-예제-시스템-간-인터페이스와-유사한-개념">📌 예제: 시스템 간 인터페이스와 유사한 개념</h3>
+<p>API를 설계할 때,</p>
+<ul>
+<li><strong>API URL</strong></li>
+<li><strong>Request(요청 데이터 구조)</strong></li>
+<li><strong>Response(응답 데이터 구조)</strong></li>
+</ul>
+<p>만 정의하고, 내부 비즈니스 로직은 다루지 않는 것과 같은 개념입니다.</p>
+<hr/>
+<h2 id="2-실제-업무에서-인터페이스가-적용되는-방식">2. 실제 업무에서 인터페이스가 적용되는 방식</h2>
+<p>실무에서도 <strong>비즈니스 프로세스를 정의하는 단계</strong>에서 인터페이스 개념이 활용됩니다.
+예를 들어, <strong>고객 가입 프로세스</strong>를 설계한다고 가정해 봅시다.</p>
+<h3 id="-초반-설계-단계에서의-정의">✨ 초반 설계 단계에서의 정의</h3>
+<p>처음에는 이렇게 단순하게 정의할 수 있습니다.</p>
+<blockquote>
+<p>“고객이 이름, 휴대폰 번호, 아이디, 이메일 등의 정보를 입력하고 가입한다.”</p>
+</blockquote>
+<p>하지만 이 단계에서는</p>
+<ul>
+<li><strong>“이름과 전화번호는 필수 입력이다.”</strong></li>
+<li><strong>“아이디는 중복 확인이 필요하다.”</strong></li>
+<li><strong>“이메일은 선택 사항이다.”</strong></li>
+</ul>
+<p>와 같은 <strong>세부적인 조건들은 나중에 확정</strong>됩니다.</p>
+<p>즉, 인터페이스는 <strong>전반적인 틀(구조)을 먼저 정의하고, 상세한 구현은 이후 단계에서 다루는 것</strong>과 같습니다.</p>
+<hr/>
+<h2 id="3-인터페이스를-설계할-때-고려해야-할-4가지-요소">3. 인터페이스를 설계할 때 고려해야 할 4가지 요소</h2>
+<ol>
+<li><strong>서로 데이터를 주고받아야 하므로 개방(Open)되어 있어야 한다.</strong></li>
+<li><strong>호출할 이름(대상명)이 필요하다.</strong></li>
+<li><strong>어떤 데이터를 주고받을지 명확하게 정의해야 한다.</strong></li>
+<li><strong>내부 로직은 호출하는 사람이 몰라도 된다.</strong></li>
+</ol>
+<hr/>
+<h2 id="4-java에서-인터페이스-활용하기">4. Java에서 인터페이스 활용하기</h2>
+<p>Java에서는 <strong>인터페이스</strong> 를 사용하여 이러한 개념을 코드로 구현할 수 있습니다.</p>
+<h3 id="-예제-코드">🎯 예제 코드</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> interface</span><span style="color:#B392F0"> ExampleInterface</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#E1E4E8"> CustomerInfo </span><span style="color:#B392F0">signUp</span><span style="color:#E1E4E8">(CustomerInfomation </span><span style="color:#FFAB70">customerInfomation</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>🔍 코드 설명</p>
+<ul>
+<li>Open 되어 있어야 하므로 public 접근 제어자를 사용</li>
+<li>데이터를 주고받아야 하므로 입력(CustomerInfomation)과 출력(CustomerInfo) 타입을 정의</li>
+<li>내부 로직은 인터페이스에서 다루지 않고, 실제 구현 클래스에서 처리</li>
+</ul>
+<p>✅ MyBatis 같은 프레임워크에서도 활용</p>
+<ul>
+<li>MyBatis를 사용할 때도, DAO(Data Access Object) 인터페이스만 정의하고</li>
+<li>실제 SQL 매핑과 실행은 XML 또는 애노테이션으로 처리하는 방식이 동일한 원리입니다.</li>
+</ul>
+<h2 id="5-인터페이스의-장점">5. 인터페이스의 장점</h2>
+<p>인터페이스를 사용하면 다음과 같은 장점이 있습니다.</p>
+<ul>
+<li>✅ 유연한 설계: 여러 구현체를 쉽게 교체 가능</li>
+<li>✅ 결합도 감소: 코드 수정 시 영향 최소화</li>
+<li>✅ 테스트 용이: 목(Mocking) 객체를 활용한 단위 테스트 가능</li>
+</ul>
+<h2 id="6-마무리">6. 마무리</h2>
+<p>Java의 인터페이스는 단순한 코드 요소가 아니라,
+설계 원칙(규약)을 정의하고 유지보수를 쉽게 만드는 강력한 도구입니다.</p>
+<p>이를 이해하면 더 유연하고 확장 가능한 소프트웨어를 설계할 수 있습니다.
+실제 프로젝트에서 인터페이스를 적극적으로 활용해 보세요! 🚀</p> <a href="/blog/">← 글 목록</a>  </article>  <script>
+      const menu = document.querySelector("details")
+      document.addEventListener("click", e => {
+        const mode = e.target.closest("[data-light]")?.dataset.light
+        if (mode) {
+          updateLight(mode)
+          try {
+            localStorage.setItem("light", mode)
+          } catch {}
+        }
+        if (mode || !menu.contains(e.target)) menu.open = false
+      })
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") menu.open = false
+      })
+      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+    </script> </body> </html>

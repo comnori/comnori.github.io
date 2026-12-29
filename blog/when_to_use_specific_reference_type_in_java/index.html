@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/bear.svg"><title>Java에서 언제 특정 참조타입을 사용해야 하는가? · comnori</title><link rel="canonical" href="https://comnori.github.io/blog/when_to_use_specific_reference_type_in_java/"><script>
+      function updateLight(mode) {
+        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const root = document.documentElement
+        root.dataset.mode = mode
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+      }
+      try {
+        updateLight(localStorage.getItem("light") || "auto")
+      } catch {
+        updateLight("auto")
+      }
+    </script><link rel="stylesheet" href="/_astro/Layout.BXGHB5ls.css"></head> <body> <header> <a class="brand" href="/"> <img src="/bear.svg" alt="" width="39" height="36">
+comnori
+</a> <nav> <a href="/">
+홈
+</a> <a href="/#philosophy">소개</a> <a href="/blog/" aria-current="page">
+블로그
+</a> <details> <summary aria-label="시간대 설정"> <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun day" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon night" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"> <path d="m6 9 6 6 6-6"></path>  </svg> </summary> <div class="modes"> <button data-light="auto"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"> <rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line>  </svg> 서울 시간 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="day"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> 낮 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="night"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> 밤 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button> </div> </details> </nav> </header>  <article> <time>2025-02-10</time> <h1>Java에서 언제 특정 참조타입을 사용해야 하는가?</h1> <h1 id="java에서-언제-특정-참조타입을-사용해야-하는가">Java에서 언제 특정 참조타입을 사용해야 하는가?</h1>
+<p>이 글은 Java의 참조타입들(<code>class</code>, <code>abstract class</code>, <code>interface</code>)을 언제 어떻게 사용해야 하는지에 대한 기준을 공유하기 위해 작성되었습니다. 초중급 개발자들이 흔히 겪는 고민을 풀어보려는 목적도 있습니다. 처음 Java를 접할 때는 각 참조타입의 차이점이 헷갈리기 마련인데, 실제로 개발하면서 적절히 선택하는 것이 중요합니다.</p>
+<p>단순히 “추상적인 것은 <code>abstract class</code>!”, “공통 기능은 <code>interface</code>!”라고 외우기만 해서는 실무에서 맞는 선택을 하기가 어렵습니다. 이 글에서는 각 참조타입의 특징을 정리하고, <strong>어떤 상황에서 어떤 참조타입을 사용하는 것이 적합한지</strong>에 대한 저만의 기준을 제시하겠습니다.</p>
+<h2 id="참조-타입별-차이">참조 타입별 차이</h2>
+<p>| 특징                      | 클래스 (class)                        | 추상 클래스 (abstract class)                               | 인터페이스 (interface)                                |
+| ------------------------- | ------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| <strong>상속</strong>                  | 단일 상속 (하나의 클래스만 상속 가능) | 단일 상속 (하나의 클래스만 상속 가능)                      | 다중 상속 (여러 인터페이스를 구현 가능)               |
+| <strong>메서드 구현</strong>           | 메서드 구현 가능                      | 메서드 구현 가능, abstract 메서드 정의 가능                | 메서드 선언만, Java 8 이후 default 메서드로 구현 가능 |
+| <strong>인스턴스화</strong>            | 객체 생성 가능                        | 객체 생성 불가 (추상 클래스는 인스턴스화할 수 없음)        | 객체 생성 불가 (인터페이스는 인스턴스화할 수 없음)    |
+| <strong>사용 목적</strong>             | 객체를 생성하고 상태와 행동을 정의    | 공통된 속성과 행동을 가지며 일부는 강제로 구현해야 할 경우 | 다형성을 제공하며 클래스 간의 공통된 계약을 정의      |
+| <strong>필드</strong>                  | 인스턴스 변수와 정적 변수 가능        | 인스턴스 변수와 정적 변수 가능, final 필드가 일반적        | 상수 필드만 가능, 자동으로 <code>public static final</code>      |
+| <strong>다중 구현</strong>             | 불가능 (단일 상속)                    | 불가능 (단일 상속)                                         | 가능 (여러 인터페이스 구현)                           |
+| <strong>실제 동작에 대한 처리</strong> | 상태가 필요한 프로세스 처리           | 공통 프로세스 Flow에 대한 정의가 필요할 때                 | 상태가 필요 없는 기능의 구현                          |</p>
+<h2 id="장단점">장단점</h2>
+<p>| 참조유형        | 장점                                                                                                                         | 단점                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| <strong>클래스</strong>      | - 객체 생성 가능<br/>- 구체적인 구현을 제공<br/>- 상속을 통해 기능 확장 가능                                                 | - 단일 상속만 가능<br/>- 기능 확장이 어려운 경우가 있음<br/>- 변경 시 다른 클래스에 영향 미침                                               |
+| <strong>추상 클래스</strong> | - 공통 기능을 구현하여 상속받은 클래스에서 재사용 가능<br/>- 일부 메서드를 기본 구현하여 상속받은 클래스에서 <code>override</code> 가능 | - 단일 상속만 가능<br/>- 인스턴스화 불가능<br/>- 하위 클래스에서 모든 메서드를 <code>override</code>하지 않으면 오류 발생                              |
+| <strong>인터페이스</strong>  | - 다중 상속 가능<br/>- 구현체가 자유로워 유연성 제공<br/>- 클래스 간의 공통 계약을 정의하여 코드의 일관성 제공               | - 구현만 가능하고, 상태 관리 불가<br/>- 기본 구현을 제공하려면 <code>default</code> 메서드를 사용해야 함<br/>- 메서드 선언만 제공 (구체적 구현은 필요) |</p>
+<h2 id="주관적인-기준">주관적인 기준</h2>
+<h3 id="인터페이스">인터페이스</h3>
+<p><strong>업무 프로세스의 흐름을 정의</strong>하거나 <strong>다형성을 제공</strong>할 때 유용합니다.</p>
+<p>예를 들어, 금융 시스템에서 <strong>지불 방식</strong>을 처리하는 여러 클래스(<code>CreditCardPayment</code>, <code>PayPalPayment</code>, <code>BankTransferPayment</code>)가 있을 때,
+<strong>인터페이스</strong>를 사용하여 공통된 <code>processPayment()</code> 메서드를 정의하고, 각 결제 방식이 <code>processPayment()</code>를 구현하도록 할 수 있습니다.</p>
+<p>이를 통해 결제 방식에 관계없이 동일한 메서드로 결제 처리를 할 수 있습니다.</p>
+<p>인터페이스를 사용하면 결제 방식을 확장할 때 <strong>기존 코드의 변경 없이 새로운 결제 방식을 추가</strong>할 수 있어 유연성을 제공합니다.</p>
+<p><code>PayPalPayment</code> 인터페이스가 정의되어 있으면 실제 코드가 작성된 <code>Class</code>가 구현되기 전에 입력, 출력에 대한 정의를 알 수 있고 <code>CreditCardPayment</code> 나 <code>PayPalPayment</code>로 변경되어도 문제가 발생하지 않습니다.</p>
+<p>또한 IDE에서 사전에 오류를 잡아낼 수 있기 때문에 오류에 대한 Risk로 감소합니다.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> interface</span><span style="color:#B392F0"> PaymentMethod</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    void</span><span style="color:#B392F0"> processPayment</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">double</span><span style="color:#FFAB70"> amount</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> CreditCardPayment</span><span style="color:#F97583"> implements</span><span style="color:#B392F0"> PaymentMethod</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    @</span><span style="color:#F97583">Override</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> void</span><span style="color:#B392F0"> processPayment</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">double</span><span style="color:#FFAB70"> amount</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#E1E4E8">        System.out.</span><span style="color:#B392F0">println</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">&quot;Processing credit card payment of &quot;</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> amount);</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> PayPalPayment</span><span style="color:#F97583"> implements</span><span style="color:#B392F0"> PaymentMethod</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    @</span><span style="color:#F97583">Override</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> void</span><span style="color:#B392F0"> processPayment</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">double</span><span style="color:#FFAB70"> amount</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#E1E4E8">        System.out.</span><span style="color:#B392F0">println</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">&quot;Processing PayPal payment of &quot;</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> amount);</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="추상-클래스">추상 클래스</h3>
+<p>기본적인 기능을 구현하고, 이후 비즈니스 로직에 맞게 확장할 때 유용합니다.</p>
+<p>예를 들어, 로그인 기능을 구현한다고 가정해보겠습니다.</p>
+<p>로그인 시스템은 여러 종류의 인증 방식(EmailLogin, SocialLogin, FingerprintLogin)을 지원해야 할 수 있는데, 기본적인 인증 처리 로직을 abstract class에 구현하고, 각 인증 방식별로 필요한 세부 기능만 구현하도록 할 수 있습니다.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> abstract</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Authentication</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> boolean</span><span style="color:#B392F0"> authenticate</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">username</span><span style="color:#E1E4E8">, String </span><span style="color:#FFAB70">password</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6A737D">        // 기본적인 인증 로직 (예: 비밀번호 체크)</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#B392F0"> validatePassword</span><span style="color:#E1E4E8">(username, password);</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    protected</span><span style="color:#F97583"> abstract</span><span style="color:#F97583"> boolean</span><span style="color:#B392F0"> validatePassword</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">username</span><span style="color:#E1E4E8">, String </span><span style="color:#FFAB70">password</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> EmailLogin</span><span style="color:#F97583"> extends</span><span style="color:#B392F0"> Authentication</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    @</span><span style="color:#F97583">Override</span></span>
+<span class="line"><span style="color:#F97583">    protected</span><span style="color:#F97583"> boolean</span><span style="color:#B392F0"> validatePassword</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">username</span><span style="color:#E1E4E8">, String </span><span style="color:#FFAB70">password</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6A737D">        // 이메일 로그인에 필요한 비밀번호 검증 로직</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> SocialLogin</span><span style="color:#F97583"> extends</span><span style="color:#B392F0"> Authentication</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    @</span><span style="color:#F97583">Override</span></span>
+<span class="line"><span style="color:#F97583">    protected</span><span style="color:#F97583"> boolean</span><span style="color:#B392F0"> validatePassword</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">username</span><span style="color:#E1E4E8">, String </span><span style="color:#FFAB70">password</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6A737D">        // 소셜 로그인에 필요한 비밀번호 검증 로직</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Authentication 클래스는 기본적인 인증 흐름을 정의하며, EmailLogin, SocialLogin은 각자의 방식으로 세부 구현을 다르게 합니다. 추상 클래스는 기본적인 공통 기능을 제공하고, 세부 구현은 각 하위 클래스에서 처리합니다.</p>
+<p>만약 모두 동일한 패스워드 검증 로직이라면 <code>@Override</code> 하지 않고 그대로 사용해도 되므로 불필요한 중복 코드 및 개발 시간도 줄어들죠.</p>
+<h3 id="클래스">클래스</h3>
+<p>클래스는 <strong>실제 비즈니스 처리를 수행하는 데 사용</strong>됩니다. 인터페이스를 구현하거나 추상 클래스를 상속받아 <strong>구체적인 로직을 구현</strong>하고, 실제 객체를 생성하여 <strong>상태와 행동을 관리</strong>하는 역할을 합니다. 클래스는 특정 비즈니스 요구 사항에 맞게 <strong>최종적으로 실행 가능한 코드</strong>를 제공합니다.</p>
+<h2 id="마치면서">마치면서</h2>
+<p>각각의 참조 타입은 다양한 상황에서 유용하게 활용될 수 있습니다.</p>
+<p>인터넷을 참조하다보면 특히 추상 클래스에 대해서 왈가불가 하는 것이 많이 보일 겁니다.</p>
+<p>하지만 향후 JPA에서의 사용법도 있고 나름의 장단점이 있기 때문에 잘 활용하길 바랍니다.</p>
+<p>각 참조유형의 특징 및 장단점을 잘 살펴보고 적합한 참조유형을 통해 개발하길 바랍니다.</p>
+<h3 id="이건-한번-생각해-보세요">이건 한번 생각해 보세요.</h3>
+<ol>
+<li>프로젝트의 규모 및 개발 프로세스상 1개의 인터페이스만 구현체는 인터페이스가 항상 필요할까?</li>
+<li>abstract 는 아니더라도 extends를 얼마나 잘 활용하고 있을까?</li>
+<li>Spring project에서는 어떤 식으로 참조유형들을 작성하고 있을까?</li>
+</ol> <a href="/blog/">← 글 목록</a>  </article>  <script>
+      const menu = document.querySelector("details")
+      document.addEventListener("click", e => {
+        const mode = e.target.closest("[data-light]")?.dataset.light
+        if (mode) {
+          updateLight(mode)
+          try {
+            localStorage.setItem("light", mode)
+          } catch {}
+        }
+        if (mode || !menu.contains(e.target)) menu.open = false
+      })
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") menu.open = false
+      })
+      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+    </script> </body> </html>

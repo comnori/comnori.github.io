@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/bear.svg"><title>DS412+ 4G 메모리 업그레이드 과정 · comnori</title><link rel="canonical" href="https://comnori.github.io/blog/how-to-upgrade-4g-ram-ds412plus/"><script>
+      function updateLight(mode) {
+        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const root = document.documentElement
+        root.dataset.mode = mode
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+      }
+      try {
+        updateLight(localStorage.getItem("light") || "auto")
+      } catch {
+        updateLight("auto")
+      }
+    </script><link rel="stylesheet" href="/_astro/Layout.BXGHB5ls.css"></head> <body> <header> <a class="brand" href="/"> <img src="/bear.svg" alt="" width="39" height="36">
+comnori
+</a> <nav> <a href="/">
+홈
+</a> <a href="/#philosophy">소개</a> <a href="/blog/" aria-current="page">
+블로그
+</a> <details> <summary aria-label="시간대 설정"> <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun day" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon night" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"> <path d="m6 9 6 6 6-6"></path>  </svg> </summary> <div class="modes"> <button data-light="auto"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"> <rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line>  </svg> 서울 시간 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="day"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>  </svg> 낮 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button><button data-light="night"> <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>  </svg> 밤 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"> <path d="M20 6 9 17l-5-5"></path>  </svg> </button> </div> </details> </nav> </header>  <article> <time>2024-01-27</time> <h1>DS412+ 4G 메모리 업그레이드 과정</h1> <p>Synology DS412+는 기본적으로 1GB의 메모리를 탑재하고 있습니다. 이로 인해 Docker와 같은 메모리 집약적인 애플리케이션을 실행할 때 성능 저하가 발생할 수 있습니다.</p>
+<p>이 문서에서는 Synology DS412+의 메모리를 4GB로 업그레이드하는 방법에 대해 설명합니다.</p>
+<p><strong>주의 사항</strong></p>
+<ul>
+<li>메모리 업그레이드 시에는 Synology DS412+의 전원을 끈 상태에서 진행해야 합니다.</li>
+<li>메모리 슬롯에 메모리를 삽입할 때는 손가락으로 가볍게 밀어 넣어야 합니다. 너무 세게 밀면 메모리가 손상될 수 있습니다.</li>
+<li>조건에 맞지 않는 메모리는 업그레이드 전보다 성능이 더 낮아집니다.</li>
+<li>이 모든 과정에 대한 책임은 본인에게 있습니다.</li>
+</ul>
+<h2 id="준비물">준비물</h2>
+<ol>
+<li>삼성 4GB 2Rx8 PC3-12800S-11-10-F2 (양면)
+<blockquote>
+<p>4G의 경우 아래 조건의 메모리가 아닐 경우 호환성 이슈로 인하여 부팅 불가 또는 성능 하락과 같은 비정상적인 상황이 발생할 수 있습니다.</p>
+</blockquote>
+<ul>
+<li>16개의 칩으로 구성</li>
+<li>2 Rank</li>
+<li>1.5v or 1.35v</li>
+</ul>
+</li>
+<li>십자 드라이버</li>
+<li>일자 드라이버</li>
+</ol>
+<h2 id="메모리-변경">메모리 변경</h2>
+<p>iFixit의 <a href="https://ko.ifixit.com/Guide/Synology+DiskStation+DS412++RAM+Replacement/34079">Synology DiskStation DS412+ RAM Replacement</a> 참조하여 분해.</p>
+<blockquote>
+<p>4단계에서 빨간색 네모 사이를 튼튼한 일자 드라이버로 많이 휘어지게 만드는 것이 분해에 용이함.</p>
+</blockquote>
+<h2 id="부팅-테스트">부팅 테스트</h2>
+<p>메모리 설치 후 Synology DS412+를 부팅합니다.</p>
+<p><code>DSM</code>에 접속하여 <code>제어판</code> &gt; <code>정보센터</code>에서 총 물리적 메모리가 <strong>4096M</strong>로 표시되면 정상적으로 설치된 것입니다.</p>
+<h2 id="시스템-설정-변경">시스템 설정 변경</h2>
+<p>Synology DS412+는 기본적으로 사용 가능한 메모리가 1GB로 제한되어 있습니다. 이를 변경하려면 다음과 같은 설정을 변경해야 합니다.</p>
+<ol>
+<li>
+<p>SSH를 통해 다음 파일을 엽니다.</p>
+</li>
+<li>
+<p><code>/etc/synoinfo.conf</code>와 <code>/etc.default/synoinfoconf</code> 2개의 파일에서 <code>mem_default_mb</code>와 <code>mem_max_mb</code>를 찾아 다음과 같이 변경합니다.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="properties"><code><span class="line"><span style="color:#F97583">mem_default_mb</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;4096&quot;</span></span>
+<span class="line"><span style="color:#F97583">mem_max_mb</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;4096&quot;</span></span></code></pre>
+</li>
+<li>
+<p>변경 사항을 저장하고 파일을 닫습니다.</p>
+</li>
+<li>
+<p>Synology DS412+를 재부팅합니다.</p>
+</li>
+</ol>
+<h3 id="성능-향상">성능 향상</h3>
+<p>4GB 메모리로 업그레이드만 해도 시스템 반응성이 개선됩니다. 하지만 Docker와 같은 메모리 집약적인 애플리케이션을 실행할 때 성능 향상을 위해 다음과 같은 설정을 변경할 수 있습니다.</p>
+<h4 id="스왑-영역-사용-정도-변경">스왑 영역 사용 정도 변경</h4>
+<p><code>/usr/syno/share/synotuned/profiles/</code> 폴더에서<code>performance_throughput.conf</code>와 <code>performance_latency.conf</code> 2개 파일을 다음과 같이 내용을 변경합니다.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="properties"><code><span class="line"><span style="color:#F97583">vm.swappiness</span><span style="color:#E1E4E8">=30</span></span></code></pre>
+<h4 id="추가적인-향상">추가적인 향상</h4>
+<p><code>/etc/sysctl.conf</code> 및 <code>/etc.default/sysctl.conf</code> 파일에 다음과 같은 내용을 추가합니다.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="properties"><code><span class="line"><span style="color:#F97583">vm.max_map_count</span><span style="color:#E1E4E8"> = 262144</span></span>
+<span class="line"><span style="color:#F97583">vm.min_free_kbytes</span><span style="color:#E1E4E8"> = 1048576</span></span>
+<span class="line"><span style="color:#F97583">vm.vfs_cache_pressure</span><span style="color:#E1E4E8"> = 75</span></span></code></pre>
+<h2 id="결론">결론</h2>
+<p>적은 비용으로 DS412+의 반응성 향상 및 하드 디스크 작동 소음 발생 빈도 감소되었습니다.</p>
+<h2 id="참조-및-관련-링크">참조 및 관련 링크</h2>
+<ul>
+<li><a href="https://docs.google.com/viewer?url=https%3A%2F%2Fwww.intel.sg%2Fcontent%2Fdam%2Fdoc%2Fdatasheet%2Fatom-d2000-n2000-vol-1-datasheet.pdf">Intel® Atom™ Processor D2000 and N2000 Series Data sheet</a></li>
+<li><a href="https://community.synology.com/enu/forum/1/post/128338">DS412+ 4G RAM Upgrade - Reduced CPU - Working</a></li>
+<li><a href="https://unix.stackexchange.com/questions/68242/processor-usage-increases-with-4gb-ram-installed">Processor usage increases with 4GB RAM installed</a></li>
+</ul> <a href="/blog/">← 글 목록</a>  </article>  <script>
+      const menu = document.querySelector("details")
+      document.addEventListener("click", e => {
+        const mode = e.target.closest("[data-light]")?.dataset.light
+        if (mode) {
+          updateLight(mode)
+          try {
+            localStorage.setItem("light", mode)
+          } catch {}
+        }
+        if (mode || !menu.contains(e.target)) menu.open = false
+      })
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") menu.open = false
+      })
+      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+    </script> </body> </html>
