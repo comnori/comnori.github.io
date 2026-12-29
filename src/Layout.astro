@@ -1,0 +1,128 @@
+---
+import "@fontsource-variable/plus-jakarta-sans"
+import { Sun, Moon, Monitor, ChevronDown, Check } from "@lucide/astro"
+import "./styles/global.css"
+const analytics = import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ACCOUNT
+const { title, home = false } = Astro.props
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <link
+      rel="icon"
+      href="/bear.svg"
+    />
+    <title>{title} · comnori</title>
+    <link
+      rel="canonical"
+      href={new URL(Astro.url.pathname, Astro.site)}
+    />
+    <script is:inline>
+      function updateLight(mode) {
+        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const root = document.documentElement
+        root.dataset.mode = mode
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+      }
+      try {
+        updateLight(localStorage.getItem("light") || "auto")
+      } catch {
+        updateLight("auto")
+      }
+    </script>
+    {analytics && <script
+      is:inline
+      define:vars={{ analytics }}>
+      if (navigator.doNotTrack !== "1") {
+        const tag = document.createElement("script")
+        tag.async = true
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(analytics)
+        document.head.append(tag)
+        window.dataLayer = window.dataLayer || []
+        function gtag() {
+          window.dataLayer.push(arguments)
+        }
+        gtag("js", new Date())
+        gtag("config", analytics)
+      }
+    </script>}
+  </head>
+  <body class:list={{ home }}>
+    <header>
+      <a
+        class="brand"
+        href="/">
+        <img
+          src="/bear.svg"
+          alt=""
+          width="39"
+          height="36"
+        />
+        comnori
+      </a>
+      <nav>
+        <a
+          href="/"
+          aria-current={home ? "page" : undefined}>
+          홈
+        </a>
+        <a href="/#philosophy">소개</a>
+        <a
+          href="/blog/"
+          aria-current={!home ? "page" : undefined}>
+          블로그
+        </a>
+        <details>
+          <summary aria-label="시간대 설정">
+            <Sun
+              class="day"
+              size={22}
+            />
+            <Moon
+              class="night"
+              size={21}
+            />
+            <ChevronDown size={14} />
+          </summary>
+          <div class="modes">
+            {[
+              ["auto", "서울 시간", Monitor],
+              ["day", "낮", Sun],
+              ["night", "밤", Moon],
+            ].map(([mode, label, Icon]) => (
+              <button data-light={mode}>
+                <Icon size={17} />
+                {label}
+                <Check size={16} />
+              </button>
+            ))}
+          </div>
+        </details>
+      </nav>
+    </header>
+    <slot />
+    <script is:inline>
+      const menu = document.querySelector("details")
+      document.addEventListener("click", e => {
+        const mode = e.target.closest("[data-light]")?.dataset.light
+        if (mode) {
+          updateLight(mode)
+          try {
+            localStorage.setItem("light", mode)
+          } catch {}
+        }
+        if (mode || !menu.contains(e.target)) menu.open = false
+      })
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") menu.open = false
+      })
+      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+    </script>
+  </body>
+</html>

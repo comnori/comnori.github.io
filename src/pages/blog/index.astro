@@ -1,0 +1,18 @@
+---
+import Layout from "../../Layout.astro"
+import { posts } from "../../posts"
+---
+
+<Layout title="블로그">
+  <main class="posts">
+    <h1>
+      블로그<span>.</span>
+    </h1>
+    {posts.map(({ slug, title, date }) => (
+      <a href={`/blog${slug}/`}>
+        <time>{date}</time>
+        {title}
+      </a>
+    ))}
+  </main>
+</Layout>

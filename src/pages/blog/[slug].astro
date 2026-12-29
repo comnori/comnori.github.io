@@ -1,0 +1,28 @@
+---
+import Layout from "../../Layout.astro"
+import { posts } from "../../posts"
+export function getStaticPaths() {
+  return posts.map(post => ({ params: { slug: post.slug.slice(1) }, props: post }))
+}
+const { title, date, Content } = Astro.props
+---
+
+<Layout title={title}>
+  <article>
+    <time>{date}</time>
+    <h1>{title}</h1>
+    <Content />
+    <a href="/blog/">← 글 목록</a>
+    {import.meta.env.PUBLIC_UTTERANC_REPO && (
+      <script
+        is:inline
+        async
+        crossorigin="anonymous"
+        src="https://utteranc.es/client.js"
+        repo={import.meta.env.PUBLIC_UTTERANC_REPO}
+        theme={import.meta.env.PUBLIC_UTTERANC_THEME || "preferred-color-scheme"}
+        label={import.meta.env.PUBLIC_UTTERANC_LABEL || undefined}
+        issue-term={import.meta.env.PUBLIC_UTTERANC_ISSUE_TERM || "pathname"}></script>
+    )}
+  </article>
+</Layout>

@@ -1,62 +1,23 @@
 {
   "name": "comnori.github.io",
-  "version": "1.0.2",
-  "description": "comnori resume and blog",
-  "author": "Yongsik Yun <comnori@gmail.com>",
-  "keywords": [
-    "gatsby",
-    "resume",
-    "gatsby-starter"
-  ],
-  "license": "MIT",
-  "dependencies": {
-    "@ant-design/icons": "^5.2.6",
-    "@mdx-js/react": "^3.0.0",
-    "antd": "^5.12.5",
-    "dotenv": "^16.3.1",
-    "framer-motion": "^10.16.16",
-    "gatsby": "^5.13.0",
-    "gatsby-plugin-google-gtag": "^5.13.0",
-    "gatsby-plugin-image": "^3.13.0",
-    "gatsby-plugin-manifest": "^5.13.0",
-    "gatsby-plugin-mdx": "^5.13.0",
-    "gatsby-plugin-sharp": "^5.13.0",
-    "gatsby-plugin-sitemap": "^6.13.0",
-    "gatsby-remark-images": "^7.13.0",
-    "gatsby-remark-katex": "^7.13.0",
-    "gatsby-remark-prismjs": "^7.13.0",
-    "gatsby-remark-responsive-iframe": "^6.13.0",
-    "gatsby-source-filesystem": "^5.13.0",
-    "gatsby-transformer-remark": "^6.13.0",
-    "gatsby-transformer-sharp": "^5.13.0",
-    "gh-pages": "^6.1.1",
-    "katex": "^0.16.9",
-    "prettier": "^2.8.8",
-    "prismjs": "^1.29.0",
-    "react": "^18.2.0",
-    "react-devicon": "^0.1.9",
-    "react-dom": "^18.2.0",
-    "reading-time": "^1.5.0",
-    "rehype-autolink-headings": "^7.1.0",
-    "rehype-slug": "^6.0.0",
-    "remark-external-links": "^9.0.1",
-    "remark-gfm": "^3.0.1"
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "develop": "gatsby develop",
-    "start": "gatsby develop",
-    "build": "gatsby build",
-    "serve": "gatsby serve",
-    "clean": "gatsby clean",
-    "preview": "gatsby build && gatsby serve",
-    "deploy": "gatsby build --prefix-paths && gh-pages -d public"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "check:pages": "node scripts/check-pages.mjs",
+    "preview": "astro preview"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/comnori/comnori.github.io"
-  },
-  "bugs": {
-    "url": "https://github.com/comnori/comnori.github.io/issues"
-  },
-  "homepage": "https://comnori.github.io"
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.6",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
+    "@lucide/astro": "^1.96.0",
+    "astro": "^6.4.8"
+  }
 }

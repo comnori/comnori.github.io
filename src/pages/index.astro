@@ -1,0 +1,166 @@
+---
+import Layout from "../Layout.astro"
+import { ArrowDown, ArrowUpRight, Mail, Pause, Play, PawPrint, MapPin } from "@lucide/astro"
+const principles = [
+  {
+    title: "문제의 맥락부터 공유합니다",
+    text: "AI에 코드를 요청하기 전에 누가 어떤 불편을 겪는지, 기존 시스템에서 꼭 지켜야 할 규칙은 무엇인지 정리합니다.",
+  },
+  {
+    title: "AI와 함께 허점을 찾습니다",
+    text: "설계 단계부터 AI에 반례를 요청합니다. 결제 기능이라면 ‘결제는 됐는데 응답이 끊겨서 사용자가 다시 누르면 어떻게 될까?’ 같은 질문을 던집니다.",
+  },
+  {
+    title: "판단과 검증은 직접 합니다",
+    text: "AI가 제안한 해결책의 비용과 유지보수 부담을 비교합니다. 결제 예시라면 같은 요청을 여러 번 보내도 한 번만 청구되는지 테스트로 확인합니다.",
+  },
+  {
+    title: "결정의 이유를 남깁니다",
+    text: "선택한 설계와 대안을 제외한 이유를 코드 곁에 기록합니다. 다음 개발자와 AI가 같은 맥락에서 작업을 이어갈 수 있도록요.",
+  },
+]
+
+const career = [
+  { period: "현재", name: "프리랜서", role: "소프트웨어 개발자" },
+  { period: "2024.02 입사", name: "웅진", role: "정규직" },
+  { period: "2022.10 – 2022.12", name: "DTOL", role: "프리랜서" },
+  { period: "2022.04 – 2022.07", name: "Abydos", role: "연구소장" },
+  { period: "2016.01 – 2022.04", name: "DTOL", role: "연구소장" },
+  { period: "2015.09 – 2016.01", name: "Broadbase", role: "프리랜서 풀스택 웹 개발자" },
+  { period: "2011.01 – 2015.04", name: "Abydos", role: "풀스택 웹 개발자" },
+]
+---
+
+<Layout
+  title="Yongsik Yun | 프리랜서 개발자"
+  home>
+  <main>
+    <section
+      class="hero"
+      aria-label="프로필">
+      <canvas aria-hidden="true"></canvas>
+      <div class="intro">
+        <strong>프리랜서 소프트웨어 개발자</strong>
+        <h1>
+          Yongsik Yun<span>.</span>
+        </h1>
+        <p>
+          AI와 함께 코드를 씁니다.
+          <br />
+          무엇을 만들고 어떻게 검증할지는 제가 책임집니다.
+        </p>
+        <div class="links">
+          <a href="mailto:comnori@gmail.com">
+            <Mail size={19} />
+            이메일 보내기
+          </a>
+          <a href="https://github.com/comnori">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              fill="currentColor"
+              aria-hidden="true">
+              <path d="M12 0a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .1-.78.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.53.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.23v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 0" />
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+      <footer>
+        <div>
+          <MapPin size={17} />
+          Seoul, KR <time></time>
+        </div>
+        <a
+          class="explore"
+          href="#philosophy"
+          aria-label="AI 개발 철학 보기">
+          <span>개발 철학</span>
+          <ArrowDown size={18} />
+        </a>
+        <div>
+          <PawPrint
+            size={18}
+            fill="currentColor"
+          />
+          <span id="activity">산책 중</span>
+          <button
+            id="pause"
+            aria-label="일시 정지">
+            <Pause
+              size={16}
+              fill="currentColor"
+            />
+            <Play
+              size={16}
+              fill="currentColor"
+            />
+          </button>
+        </div>
+      </footer>
+    </section>
+    <section
+      class="profile"
+      id="philosophy"
+      aria-labelledby="philosophy-title">
+      <div>
+        <small>Philosophy</small>
+        <h2 id="philosophy-title">
+          AI와 함께
+          <br />
+          개발하는 방식<span>.</span>
+        </h2>
+      </div>
+      <ol class="principles">
+        {principles.map(({ title, text }, index) => (
+          <li>
+            <span aria-hidden="true">0{index + 1}</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section
+      class="profile"
+      id="career"
+      aria-labelledby="career-title">
+      <div>
+        <small>Experience</small>
+        <h2 id="career-title">
+          걸어온 길<span>.</span>
+        </h2>
+        <p class="career-summary">
+          개발자와 연구소장으로 일하며 팀의 협업 방식을 고민해 왔습니다. 지금은 AI와 함께 쓴 코드를 팀원들이 쉽게
+          이해하고 수정할 수 있는 방법을 찾고 있습니다.
+        </p>
+      </div>
+      <div>
+        <ol class="timeline" aria-label="주요 경력">
+          {career.map(({ period, name, role }) => (
+            <li>
+              <span>{period}</span>
+              <div>
+                <strong>{name}</strong>
+                <p>{role}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="more">
+          <a href="/blog/">
+            기술 블로그 <ArrowUpRight size={17} />
+          </a>
+          <a href="mailto:comnori@gmail.com">
+            협업 문의 <Mail size={17} />
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    import "../scene.js"
+  </script>
+</Layout>
