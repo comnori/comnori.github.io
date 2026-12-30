@@ -3,7 +3,10 @@ import { defineConfig } from "astro/config"
 import { parseFrontmatter } from "astro/markdown"
 import sitemap from "@astrojs/sitemap"
 import mdx from "@astrojs/mdx"
+import { remarkPostMarkdown } from "./scripts/remark-post-markdown.mjs"
 import { profile } from "./src/site.js"
+
+const site = "https://comnori.github.io"
 
 // Use editorial dates so unrelated builds don't mark all pages as changed.
 const modified = new Map([["/", profile.updated]])
@@ -16,9 +19,9 @@ for (const file of readdirSync(folder).filter(name => name.endsWith(".mdx"))) {
 }
 
 export default defineConfig({
-  site: "https://comnori.github.io",
+  site,
   integrations: [
-    mdx({ gfm: true }),
+    mdx({ gfm: true, remarkPlugins: [[remarkPostMarkdown, { site }]] }),
     sitemap({
       filter: url => new URL(url).pathname.endsWith("/"),
       serialize: item => ({ ...item, lastmod: modified.get(new URL(item.url).pathname) }),

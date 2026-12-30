@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync, statSync } from "node:fs"
+import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 
 const site = "https://comnori.github.io"
 const read = path => readFileSync(`dist${path}`, "utf8")
@@ -17,8 +18,30 @@ assert.equal(rss.match(/<item>/g)?.length, posts.size)
 assert.ok(!sitemap.includes("/404"))
 assert.match(read("/404.html"), /<meta name="robots" content="noindex"/)
 
+const markdown = await createMarkdownProcessor({ gfm: true, syntaxHighlight: false })
+const guide = read("/llms.txt")
+assert.match(guide, /^# .+\n\n> .+/)
+const { code: guideHtml } = await markdown.render(guide)
+const articleLinks = Array.from(guideHtml.matchAll(/href="([^"]+\.md)"/g), match => match[1])
+assert.deepEqual(articleLinks, Array.from(posts, route => site + route.slice(0, -1) + ".md"))
+assert.doesNotMatch(sitemap, /(?:llms\.txt|\.md)<\/loc>/)
+
+async function checkMarkdown(page, html) {
+  const url = page.url.slice(0, -1) + ".md"
+  assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="${url}"`), `Missing alternate for ${url}`)
+  const content = read(new URL(url).pathname)
+  assert.ok(content.startsWith(`# ${page.headline}\n\n> ${page.description}\n`), `Incorrect summary at ${url}`)
+  assert.ok(content.includes(`[원문](${page.url})`), `Missing original URL at ${url}`)
+  const { code } = await markdown.render(content)
+  assert.doesNotMatch(code, /(?:href|src)="(?:\/|#|\.\.?\/)/, `Relative link in ${url}`)
+  for (const tag of ["h1", "table", "pre"]) {
+    const pattern = new RegExp(`<${tag}\\b`, "g")
+    assert.equal(code.match(pattern)?.length, html.match(pattern)?.length, `Mismatched ${tag} count at ${url}`)
+  }
+}
+
 const descriptions = new Set()
-function checkMetadata(route, html) {
+async function checkMetadata(route, html) {
   const url = site + route
   assert.ok(html.includes(`<link rel="canonical" href="${url}"`), `Incorrect canonical URL for ${route}`)
   assert.ok(sitemap.includes(`<loc>${url}</loc><lastmod>`), `Missing lastmod for ${route}`)
@@ -40,6 +63,7 @@ function checkMetadata(route, html) {
     assert.ok(page.dateModified >= page.datePublished)
     assert.equal(page.author["@id"], graph.find(node => node["@type"] === "Person")["@id"])
     assert.ok(sitemap.includes(`<loc>${url}</loc><lastmod>${page.dateModified}`))
+    await checkMarkdown(page, html)
   }
 }
 
@@ -47,7 +71,7 @@ function checkMetadata(route, html) {
 for (const route of ["/", "/blog/", ...posts, "/404.html"]) {
   const html = read(route.endsWith("/") ? route + "index.html" : route)
   assert.ok(html.includes("<main") || html.includes("<article"), `Missing page content at ${route}`)
-  if (route !== "/404.html") checkMetadata(route, html)
+  if (route !== "/404.html") await checkMetadata(route, html)
   if (posts.has(route)) {
     assert.equal(html.match(/<h1\b/g)?.length, 1, `Expected one post title at ${route}`)
     for (const [, paragraph] of html.matchAll(/<p>([\s\S]*?)<\/p>/g)) {
@@ -68,5 +92,5 @@ for (const route of ["/", "/blog/", ...posts, "/404.html"]) {
   }
 }
 console.log(
-  `Pages verified: home, blog, ${posts.size} posts, 404, structured data, social cards, RSS, sitemap and local links`,
+  `Pages verified: home, blog, ${posts.size} posts in HTML and Markdown, llms.txt, 404, structured data, social cards, RSS, sitemap and local links`,
 )

@@ -61,6 +61,8 @@ npm run dev
 - 글을 의미 있게 수정했을 때만 MDX에 `updated: YYYY-MM-DD`를 기록합니다. 생략하면 발행일을 사용합니다. 홈 소개를 수정하면 `src/site.js`의 `profile.updated`도 갱신합니다. 이 날짜가 구조화 데이터와 사이트맵에 들어갑니다.
 - `src/components/Metadata.astro`가 페이지 유형별 JSON-LD와 공유 태그를 생성합니다. `src/pages/og/[image].png.js`가 빌드 시 백곰과 제목을 담은 1200×630 PNG를 만듭니다. 이미지 렌더링용 나눔고딕은 브라우저에 전송하지 않습니다.
 - [RSS](https://comnori.github.io/rss.xml)와 [사이트맵](https://comnori.github.io/sitemap-index.xml)은 빌드 시 갱신합니다. `robots.txt`는 공개 경로의 수집을 허용합니다.
+- [llms.txt](https://comnori.github.io/llms.txt)에 프로필과 각 글의 요약, Markdown 링크를 최신 글부터 표시합니다. 글을 추가하거나 수정하면 빌드 시 `/blog/{slug}.md`도 함께 갱신됩니다. 예를 들어 [환불 에이전트 글](https://comnori.github.io/blog/ai-refund-approval/)의 [Markdown](https://comnori.github.io/blog/ai-refund-approval.md)은 같은 MDX에서 생성됩니다.
+- Markdown에는 작성자, 발행일, 수정일, 원문 링크와 본문이 들어갑니다. 표와 코드 블록은 유지하고 상대 링크는 원문 기준의 절대 주소로 바꿉니다. MDX 컴포넌트의 속성과 JavaScript 표현식은 제외되므로 핵심 설명은 본문에 작성합니다. 각 글의 HTML은 `rel="alternate"`로 Markdown을 안내하고 사이트맵에는 HTML 주소만 포함합니다.
 - 검색 서비스의 소유권 확인이 필요한 경우 GitHub Actions 저장소 변수 `GOOGLE_SITE_VERIFICATION`과 `NAVER_SITE_VERIFICATION`에 각 서비스의 HTML 메타 태그에서 발급한 content 값만 설정합니다. 배포 후 해당 서비스에서 소유권 확인을 마치고 사이트맵을 제출합니다.
 
 ## 성능 확인

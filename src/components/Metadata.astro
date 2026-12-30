@@ -131,6 +131,11 @@ const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph 
     />
     {post && (
       <>
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={absolute(post.markdownUrl)}
+        />
         <meta
           property="article:published_time"
           content={post.date}

@@ -9,6 +9,7 @@ export const posts = Object.values(modules)
     date: day(frontmatter.date),
     updated: day(frontmatter.updated ?? frontmatter.date),
     url: `/blog${frontmatter.slug}/`,
+    markdownUrl: `/blog${frontmatter.slug}.md`,
   }))
   .sort((a, b) => b.date.localeCompare(a.date))
 
