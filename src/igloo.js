@@ -96,23 +96,18 @@ export function coast(c, w, h, mobile) {
   return { unit, cx, cy, shoreX, shoreY }
 }
 
-export function commute(c, elapsed, route, returning) {
+export function commute(c, t, route, returning, journey) {
   const { unit, cx, cy, shoreX, shoreY } = route
-  // Open on a swimming stroke, including the still frame for reduced motion.
-  const t = (elapsed + 4) % 14
-  const depart = smooth(t, 0.36, 3.18)
-  const travel = smooth(t, 1.58, 12.25)
-  const arrive = smooth(t, 10.78, 13.7)
-  const swim = smooth(t, 1.7, 3.2) - smooth(t, 10.3, 11.86)
-  const progress = returning ? 1 - travel : travel
-  const onShore = returning ? arrive : 1 - depart
-  const atDoor = returning ? 1 - depart : arrive
+  // Only the strokes and water use animation time. Position follows the clock.
+  const progress = returning ? 1 - journey : journey
+  const onShore = 1 - smooth(progress, 0, 0.075)
+  const atDoor = smooth(progress, 0.9, 1)
+  const swim = smooth(progress, 0.018, 0.075) - smooth(progress, 0.9, 0.96)
   const x = mix(shoreX + unit * (0.48 - 1.31 * onShore), cx - unit * (3.28 - 2.46 * atDoor), progress)
   const y =
     mix(shoreY, cy + 0.19 * unit, progress) + swim * unit * (0.58 + 0.25 * sin(progress * PI) + 0.05 * sin(t * 5))
   const size = unit * (1.12 - 0.47 * onShore - 0.61 * atDoor)
   c.save()
-  c.globalAlpha = smooth(t, 0, 0.65) - smooth(t, 13.2, 14)
   c.translate(x, y)
   c.scale(size, size)
   if (swim > 0) {
@@ -137,7 +132,7 @@ export function commute(c, elapsed, route, returning) {
     angle: returning ? 0.24 + 1.28 * atDoor : PI - 0.24 + 1.81 * atDoor,
     swim,
     phase: t * 7,
-    stride: 0.85 * (1 - swim),
+    stride: 0.85 * (1 - swim) * smooth(Math.min(progress, 1 - progress), 0, 0.02),
     breath: 0.045 * sin(5 * t),
   })
   c.restore()

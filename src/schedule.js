@@ -64,5 +64,6 @@ export function schedule(now) {
   const weekday = new Date(date).getUTCDay()
   const off = weekday === 0 || weekday === 6 || holidays.get(year).has(date)
   const dayType = off ? "holiday" : "weekday"
-  return { date, time, dayType, scene: periodAt(dayType, h).scene }
+  const minutes = h * 60 + Number(minute) + now.getUTCSeconds() / 60
+  return { date, time, minutes, dayType, scene: periodAt(dayType, h).scene }
 }

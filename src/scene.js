@@ -19,6 +19,7 @@ let w,
   night,
   scene,
   route,
+  journey = 0,
   previousFrame,
   fadeStart,
   elapsed = 0,
@@ -76,7 +77,12 @@ function fish(x, y, angle, size) {
   oval(c, 0.16, -0.02, 0.024, 0.024, "#1e3341")
   c.restore()
 }
-function selectScene(next, preview) {
+function selectScene(next, preview, progress, restart) {
+  journey = progress
+  if (!restart) {
+    if (route && paused && preview) draw()
+    return
+  }
   if (preview) {
     pausedBeforePreview ??= paused
     paused = false
@@ -104,7 +110,7 @@ function draw() {
   c.save()
   let label
   if (route) {
-    label = commute(c, elapsed, route, scene === "toIsland")
+    label = commute(c, elapsed, route, scene === "toIsland", journey)
   } else if (scene === "work") {
     position(c)
     label = work(c, scale, elapsed)
@@ -267,6 +273,7 @@ function frame(now) {
     if (!paused && inView) {
       const before = elapsed
       elapsed += Math.min(0.08, (now - last) / 1000)
+      advancePreview(elapsed)
       if (isGaming(before) !== isGaming(elapsed)) {
         // Crossfade between the walk and seated pose, then release the frame.
         previousFrame = canvas.cloneNode()
@@ -283,5 +290,5 @@ new ResizeObserver(resize).observe(canvas)
 new MutationObserver(() => {
   if (night !== (document.documentElement.dataset.night === "true")) resize()
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-night"] })
-connectTimeline(selectScene)
+const advancePreview = connectTimeline(selectScene)
 requestAnimationFrame(frame)

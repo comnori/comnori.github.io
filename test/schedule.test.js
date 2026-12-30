@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { plans } from "../src/day-plan.js"
+import { plans, periodAt, progressAt } from "../src/day-plan.js"
 import { schedule } from "../src/schedule.js"
 
 const at = (date, time) => schedule(new Date(date + "T" + time + ":00+09:00")).scene
@@ -9,6 +9,7 @@ test("Seoul time, including the date change from UTC", () => {
   assert.deepEqual(schedule(new Date("2026-12-29T15:01:00Z")), {
     date: "2026-12-30",
     time: "00:01",
+    minutes: 1,
     dayType: "weekday",
     scene: "sleep",
   })
@@ -84,5 +85,21 @@ test("each timeline covers every Seoul hour once, even during shared night scene
       assert.equal(slots[0].scene, result.scene)
       assert.ok(slots[0].actions.length)
     }
+  }
+})
+
+test("commutes track Seoul time from 0 to 100% without restarting", () => {
+  for (const [hour, scene] of [
+    [8, "toWork"],
+    [18, "toIsland"],
+  ]) {
+    const start = Date.parse("2026-12-30T" + String(hour).padStart(2, "0") + ":00:00+09:00")
+    const period = periodAt("weekday", hour)
+    for (const seconds of [0, 14, 60, 1800, 3600, 5400, 7199]) {
+      const now = schedule(new Date(start + seconds * 1000))
+      assert.equal(now.scene, scene)
+      assert.ok(Math.abs(progressAt(period, now.minutes) - seconds / 7200) < 1e-10)
+    }
+    assert.equal(progressAt(period, (hour + 2) * 60), 1)
   }
 })
