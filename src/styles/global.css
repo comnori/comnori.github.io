@@ -124,22 +124,32 @@ summary::-webkit-details-marker {
   opacity: 1;
 }
 .hero {
+  --reserve: 102px;
   height: 100svh;
-  min-height: 620px;
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: clamp(14px, 3svh, 34px);
+  background: #eef8fb;
   position: relative;
   isolation: isolate;
 }
-canvas {
+[data-night="true"] .hero {
+  background: #142e49;
+}
+.hero canvas {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--reserve));
+  mask-image: linear-gradient(#000 88%, transparent);
   z-index: -1;
 }
 .intro {
   position: absolute;
   left: 9%;
-  top: 40%;
+  top: calc((100% - var(--reserve)) * 0.407);
   transform: translateY(-50%);
 }
 h1 {
@@ -182,8 +192,6 @@ h1 span {
   transform: translateY(-3px);
 }
 footer {
-  position: absolute;
-  bottom: 5%;
   width: 100%;
   font-weight: 600;
   font-size: 14px;
@@ -209,9 +217,17 @@ time {
 #pause.paused svg:first-child {
   display: none;
 }
+@media (min-aspect-ratio: 1/1) and (min-width: 721px) and (max-width: 930px) {
+  .intro {
+    left: 6%;
+  }
+  .intro p {
+    font-size: 1.7vw;
+  }
+}
 @media (max-aspect-ratio: 1/1), (max-width: 720px) {
   .intro {
-    top: 29%;
+    top: calc((100% - var(--reserve)) * 0.29);
     left: 0;
     width: 100%;
     text-align: center;
@@ -248,7 +264,6 @@ time {
   }
   footer {
     font-size: 12px;
-    bottom: 4%;
   }
   footer div {
     gap: 5px;
@@ -259,7 +274,23 @@ time {
     height: 35px;
   }
   .hero {
-    min-height: 680px;
+    min-height: 716px;
+    --reserve: 122px;
+  }
+}
+@media (max-width: 480px) {
+  .hero {
+    min-height: 662px;
+  }
+}
+@media (min-width: 481px) and (max-height: 830px) and (max-aspect-ratio: 1/1),
+  (min-width: 481px) and (max-width: 720px) and (max-height: 830px) {
+  .intro p {
+    margin: 8px 0 14px;
+    font-size: 16px;
+  }
+  h1 {
+    font-size: 50px;
   }
 }
 article,
@@ -457,6 +488,9 @@ article h2 {
   text-decoration: underline;
 }
 @media (max-width: 900px) {
+  .wide-break {
+    display: none;
+  }
   .profile {
     grid-template-columns: 1fr;
     gap: 36px;
@@ -497,7 +531,7 @@ article h2 {
     display: none;
   }
   .explore {
-    bottom: 36px;
+    padding-inline: 2px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

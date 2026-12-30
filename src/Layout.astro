@@ -25,8 +25,8 @@ const { title, home = false } = Astro.props
     />
     <script is:inline>
       function updateLight(mode) {
-        const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
         const root = document.documentElement
+        const hour = Number(root.dataset.previewHour ?? new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
         root.dataset.mode = mode
         root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 20 || hour < 8)))
       }

@@ -1,22 +1,27 @@
 ---
 import Layout from "../Layout.astro"
+import DayPlan from "../components/DayPlan.astro"
 import { ArrowDown, ArrowUpRight, Mail, Pause, Play, PawPrint, MapPin } from "@lucide/astro"
 const principles = [
   {
-    title: "문제의 맥락부터 공유합니다",
-    text: "AI에 코드를 요청하기 전에 누가 어떤 불편을 겪는지, 기존 시스템에서 꼭 지켜야 할 규칙은 무엇인지 정리합니다.",
+    title: "복잡성을 통제합니다",
+    text: "AI 덕분에 코드를 작성하는 비용은 줄었습니다. 시스템을 이해하고 변경하는 비용도 줄었을까요? 기능을 추가할 때마다 변경이 어디까지 영향을 미치는지, 팀이 장기적으로 감당할 수 있는 구조인지 살핍니다.",
   },
   {
-    title: "AI와 함께 허점을 찾습니다",
-    text: "설계 단계부터 AI에 반례를 요청합니다. 결제 기능이라면 ‘결제는 됐는데 응답이 끊겨서 사용자가 다시 누르면 어떻게 될까?’ 같은 질문을 던집니다.",
+    title: "AI가 판단할 영역을 설계합니다",
+    text: "같은 질문에도 모델의 답은 달라질 수 있습니다. 환불 요청의 의도는 AI가 해석하더라도, 환불 가능 금액과 승인 권한, 중복 지급 방지는 시스템이 보장해야 합니다.",
   },
   {
-    title: "판단과 검증은 직접 합니다",
-    text: "AI가 제안한 해결책의 비용과 유지보수 부담을 비교합니다. 결제 예시라면 같은 요청을 여러 번 보내도 한 번만 청구되는지 테스트로 확인합니다.",
+    title: "지식을 개발 환경에 내재화합니다",
+    text: "도메인 규칙은 테스트로, 시스템 간의 약속은 인터페이스로, 설계 결정의 배경은 기록으로 남깁니다. 사람과 AI가 같은 맥락에서 작업하고 변경의 타당성을 검토할 수 있도록 합니다.",
   },
   {
-    title: "결정의 이유를 남깁니다",
-    text: "선택한 설계와 대안을 제외한 이유를 코드 곁에 기록합니다. 다음 개발자와 AI가 같은 맥락에서 작업을 이어갈 수 있도록요.",
+    title: "검증 가능한 자율성을 추구합니다",
+    text: "AI 에이전트에 부여할 권한은 실패의 영향과 복구 가능성에 따라 정합니다. 실제 실패 사례를 평가 데이터에 추가하고, 되돌리기 어려운 작업에는 사람의 승인을 요구합니다.",
+  },
+  {
+    title: "기술의 가치를 사업 관점에서 판단합니다",
+    text: "모델을 선택할 때는 추론 비용과 응답 시간, 오류를 바로잡는 데 드는 인력까지 합쳐 업무 한 건의 처리 비용을 따집니다. 운영 부담과 공급자 의존성도 함께 고려합니다.",
   },
 ]
 
@@ -32,7 +37,7 @@ const career = [
 ---
 
 <Layout
-  title="Yongsik Yun | 프리랜서 개발자"
+  title="Yongsik Yun | 프리랜서 소프트웨어 아키텍트"
   home>
   <main>
     <section
@@ -40,14 +45,14 @@ const career = [
       aria-label="프로필">
       <canvas aria-hidden="true"></canvas>
       <div class="intro">
-        <strong>프리랜서 소프트웨어 개발자</strong>
+        <strong>프리랜서 소프트웨어 아키텍트</strong>
         <h1>
           Yongsik Yun<span>.</span>
         </h1>
         <p>
-          AI와 함께 코드를 씁니다.
+          AI가 개발의 속도를 바꾸고 있습니다.
           <br />
-          무엇을 만들고 어떻게 검증할지는 제가 책임집니다.
+          저는 그 속도를 감당할 수 있는 시스템을 설계합니다.
         </p>
         <div class="links">
           <a href="mailto:comnori@gmail.com">
@@ -66,6 +71,7 @@ const career = [
           </a>
         </div>
       </div>
+      <DayPlan />
       <footer>
         <div>
           <MapPin size={17} />
@@ -106,9 +112,10 @@ const career = [
       <div>
         <small>Philosophy</small>
         <h2 id="philosophy-title">
-          AI와 함께
+          AI 시대의
           <br />
-          개발하는 방식<span>.</span>
+          소프트웨어
+          <br class="wide-break" /> 엔지니어링<span>.</span>
         </h2>
       </div>
       <ol class="principles">
@@ -133,12 +140,16 @@ const career = [
           걸어온 길<span>.</span>
         </h2>
         <p class="career-summary">
-          개발자와 연구소장으로 일하며 팀의 협업 방식을 고민해 왔습니다. 지금은 AI와 함께 쓴 코드를 팀원들이 쉽게
-          이해하고 수정할 수 있는 방법을 찾고 있습니다.
+          10년 넘게 소프트웨어를 개발하고 연구소장으로 팀을 이끌며 시스템 설계와 개발 생산성을 고민해 왔습니다.
+        </p>
+        <p class="career-summary">
+          지금은 프리랜서로 일하며 AI를 활용한 소프트웨어 개발과 아키텍처 설계, 개발 프로세스 개선에 집중합니다.
         </p>
       </div>
       <div>
-        <ol class="timeline" aria-label="주요 경력">
+        <ol
+          class="timeline"
+          aria-label="주요 경력">
           {career.map(({ period, name, role }) => (
             <li>
               <span>{period}</span>

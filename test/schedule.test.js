@@ -1,11 +1,17 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { plans } from "../src/day-plan.js"
 import { schedule } from "../src/schedule.js"
 
 const at = (date, time) => schedule(new Date(date + "T" + time + ":00+09:00")).scene
 
 test("Seoul time, including the date change from UTC", () => {
-  assert.deepEqual(schedule(new Date("2026-12-29T15:01:00Z")), { date: "2026-12-30", time: "00:01", scene: "sleep" })
+  assert.deepEqual(schedule(new Date("2026-12-29T15:01:00Z")), {
+    date: "2026-12-30",
+    time: "00:01",
+    dayType: "weekday",
+    scene: "sleep",
+  })
 })
 test("weekdays have separate commutes and start directly at the desk at 10:00", () => {
   const day = "2026-12-30"
@@ -62,4 +68,21 @@ test("recurring public holidays after published calendars", () => {
   ])
     assert.equal(at(date, "11:30"), "play", date)
   assert.equal(at("2028-01-31", "11:30"), "work")
+})
+
+test("each timeline covers every Seoul hour once, even during shared night scenes", () => {
+  for (const [dayType, date] of [
+    ["weekday", "2026-12-30"],
+    ["holiday", "2026-12-25"],
+  ]) {
+    for (let hour = 0; hour < 24; hour++) {
+      const now = new Date(date + "T" + String(hour).padStart(2, "0") + ":00:00+09:00")
+      const result = schedule(now)
+      const slots = plans[dayType].filter(period => period.start <= hour && hour < period.end)
+      assert.equal(result.dayType, dayType)
+      assert.equal(slots.length, 1)
+      assert.equal(slots[0].scene, result.scene)
+      assert.ok(slots[0].actions.length)
+    }
+  }
 })

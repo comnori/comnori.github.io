@@ -1,5 +1,6 @@
 ---
 import Layout from "../../Layout.astro"
+import Presenter from "../../components/Presenter.astro"
 import PostTable from "../../components/PostTable.astro"
 import { posts } from "../../posts"
 export function getStaticPaths() {
@@ -9,21 +10,24 @@ const { title, date, Content } = Astro.props
 ---
 
 <Layout title={title}>
-  <article>
-    <time>{date}</time>
-    <h1>{title}</h1>
-    <Content components={{ table: PostTable }} />
-    <a href="/blog/">← 글 목록</a>
-    {import.meta.env.PUBLIC_UTTERANC_REPO && (
-      <script
-        is:inline
-        async
-        crossorigin="anonymous"
-        src="https://utteranc.es/client.js"
-        repo={import.meta.env.PUBLIC_UTTERANC_REPO}
-        theme={import.meta.env.PUBLIC_UTTERANC_THEME || "preferred-color-scheme"}
-        label={import.meta.env.PUBLIC_UTTERANC_LABEL || undefined}
-        issue-term={import.meta.env.PUBLIC_UTTERANC_ISSUE_TERM || "pathname"}></script>
-    )}
-  </article>
+  <main class="reading">
+    <Presenter />
+    <article>
+      <time>{date}</time>
+      <h1>{title}</h1>
+      <Content components={{ table: PostTable }} />
+      <a href="/blog/">← 글 목록</a>
+      {import.meta.env.PUBLIC_UTTERANC_REPO && (
+        <script
+          is:inline
+          async
+          crossorigin="anonymous"
+          src="https://utteranc.es/client.js"
+          repo={import.meta.env.PUBLIC_UTTERANC_REPO}
+          theme={import.meta.env.PUBLIC_UTTERANC_THEME || "preferred-color-scheme"}
+          label={import.meta.env.PUBLIC_UTTERANC_LABEL || undefined}
+          issue-term={import.meta.env.PUBLIC_UTTERANC_ISSUE_TERM || "pathname"}></script>
+      )}
+    </article>
+  </main>
 </Layout>

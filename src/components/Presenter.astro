@@ -1,0 +1,108 @@
+---
+import { Pause, Play } from "@lucide/astro"
+---
+
+<aside
+  class="presentation"
+  aria-label="백곰의 발표">
+  <canvas aria-hidden="true"></canvas>
+  <button aria-label="발표 일시 정지">
+    <Pause
+      size={14}
+      fill="currentColor"
+    />
+    <Play
+      size={14}
+      fill="currentColor"
+    />
+  </button>
+</aside>
+<script>
+  import "../presenter.js"
+</script>
+
+<style>
+  :global(.reading) {
+    --stage: min(28vw, 400px, 72svh);
+    --spread: min(90vw, 800px + var(--stage) + 64px);
+    width: var(--spread);
+    margin-inline: auto;
+  }
+  :global(.reading article) {
+    width: calc(100% - var(--stage) - 64px);
+    margin-inline: 0;
+  }
+  .presentation {
+    position: fixed;
+    pointer-events: none;
+    right: calc((100vw - var(--spread)) / 2);
+    bottom: clamp(18px, 11vh, 135px);
+    width: var(--stage);
+  }
+  .presentation::before {
+    content: "";
+    position: absolute;
+    inset: -12% -12% -5%;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+  }
+  canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 400/390;
+  }
+  button {
+    position: absolute;
+    right: 0;
+    bottom: -24px;
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+    pointer-events: auto;
+    border-radius: 50%;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  button:hover {
+    color: var(--accent);
+  }
+  button:not(.paused) svg:last-child,
+  button.paused svg:first-child {
+    display: none;
+  }
+  @media (max-width: 979px) {
+    :global(html:has(.reading)) {
+      scroll-padding-bottom: min(156px, 26svh);
+    }
+    :global(.reading) {
+      width: min(88%, 800px);
+    }
+    :global(.reading article) {
+      width: 100%;
+      margin-bottom: 0;
+      padding-bottom: min(200px, 33svh);
+    }
+    .presentation {
+      z-index: 2;
+      width: 100%;
+      bottom: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 16px 42px max(4px, env(safe-area-inset-bottom)) 8px;
+      background: linear-gradient(transparent, var(--paper) 16%);
+    }
+    .presentation::before {
+      inset: 20% 0 0;
+    }
+    canvas {
+      width: min(100%, 375px, 60svh);
+      aspect-ratio: 400/146;
+    }
+    button {
+      right: max(6px, calc(50% - 220px));
+      bottom: max(10px, env(safe-area-inset-bottom));
+    }
+  }
+</style>

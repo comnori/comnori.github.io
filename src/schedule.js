@@ -1,3 +1,4 @@
+import { periodAt } from "./day-plan.js"
 import * as calendars from "@hyunbinseo/holidays-kr/all"
 
 const seoul = new Intl.DateTimeFormat("en-GB", {
@@ -56,16 +57,12 @@ export function schedule(now) {
   const h = Number(hour)
   const date = year + "-" + month + "-" + day
   const time = hour + ":" + minute
-  if (h < 8) return { date, time, scene: "sleep" }
-  if (h >= 20) return { date, time, scene: "evening" }
   if (!holidays.has(year)) {
     const data = calendars["y" + year]
     holidays.set(year, data ? new Set(Object.keys(data)) : recurringHolidays(year))
   }
   const weekday = new Date(date).getUTCDay()
   const off = weekday === 0 || weekday === 6 || holidays.get(year).has(date)
-  if (off) return { date, time, scene: "play" }
-  if (h < 10) return { date, time, scene: "toWork" }
-  if (h < 18) return { date, time, scene: "work" }
-  return { date, time, scene: "toIsland" }
+  const dayType = off ? "holiday" : "weekday"
+  return { date, time, dayType, scene: periodAt(dayType, h).scene }
 }

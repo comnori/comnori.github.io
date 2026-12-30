@@ -1,11 +1,12 @@
 // Paint the static layers once per resize or change of light.
-export function landscape(c, w, h, night, mobile, swimming, returning) {
+export function landscape(c, w, h, night, mobile, swimming, returning, introBottom) {
   let seed = 783
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const horizon = h * (mobile ? 0.61 : 0.59)
   const sunset = returning && !night
-  const sunX = w * (mobile ? 0.82 : sunset ? 0.625 : 0.76),
-    sunY = h * (sunset ? 0.47 : mobile ? 0.46 : 0.25)
+  const radius = Math.min(w * 0.065, h * 0.071)
+  const sunX = w * (mobile ? 0.85 : sunset ? 0.625 : 0.76)
+  const sunY = mobile ? Math.max(h * 0.46, introBottom + radius + 5) : h * (sunset ? 0.47 : 0.25)
   function gradient(top, bottom, colors) {
     const g = c.createLinearGradient(0, top, 0, bottom)
     colors.forEach((s, i) => g.addColorStop(i / (colors.length - 1), s))
@@ -34,7 +35,6 @@ export function landscape(c, w, h, night, mobile, swimming, returning) {
         ? ["#9bb4df", "#ffd0bb", "#ffb27e"]
         : ["#88c8e5", "#c2e6ee", "#fff4d6"],
   )
-  const radius = Math.min(w * 0.065, h * 0.071)
   const glow = c.createRadialGradient(sunX, sunY, 0, sunX, sunY, radius * 5)
   glow.addColorStop(0, night ? "#affaff4a" : "#fff5cded")
   glow.addColorStop(1, "#fffbdc00")

@@ -2,15 +2,15 @@ import { landscape } from "./landscape"
 import { bear } from "./bear"
 import { coast, commute, study, work } from "./igloo"
 import { gaming } from "./gaming"
-import { schedule } from "./schedule"
+import { connectTimeline } from "./timeline"
 import { oval, smooth } from "./drawing"
 
-const canvas = document.querySelector("canvas"),
+const canvas = document.querySelector(".hero canvas"),
   c = canvas.getContext("2d")
 const backdrop = document.createElement("canvas")
 const pause = document.querySelector("#pause"),
   activity = document.querySelector("#activity")
-const clock = document.querySelector("time")
+let pausedBeforePreview
 let paused = matchMedia("(prefers-reduced-motion: reduce)").matches
 let w,
   h,
@@ -37,6 +37,11 @@ function resize() {
   h = canvas.clientHeight
   mobile = matchMedia("(max-aspect-ratio:1/1),(max-width:720px)").matches
   scale = mobile ? Math.min(w * 0.202, h * 0.13) : Math.min(w * 0.106, h * 0.16)
+  // Leave room for the bouncing ball, the roof or the game above the bear.
+  const introBottom =
+    document.querySelector(".links").getBoundingClientRect().bottom - canvas.getBoundingClientRect().top
+  const available = h * 0.807 - introBottom - 14
+  if (mobile) scale = Math.min(scale, available / (scene === "play" ? 3.2 : 2.75))
   const dpr = Math.min(window.devicePixelRatio, 2)
   canvas.width = backdrop.width = w * dpr
   canvas.height = backdrop.height = h * dpr
@@ -44,10 +49,10 @@ function resize() {
   const bg = backdrop.getContext("2d")
   bg.scale(dpr, dpr)
   const swimming = scene === "toWork" || scene === "toIsland"
-  landscape(bg, w, h, night, mobile, swimming, scene === "toIsland")
+  landscape(bg, w, h, night, mobile, swimming, scene === "toIsland", introBottom)
   route = swimming ? coast(bg, w, h, mobile) : null
   if (scene === "work") {
-    scale = Math.min(w * (mobile ? 0.184 : 0.094), h * (mobile ? 0.106 : 0.134))
+    scale = mobile ? Math.min(w * 0.184, h * 0.106, available / 3.25) : Math.min(w * 0.094, h * 0.134)
     position(bg)
     study(bg)
   }
@@ -71,15 +76,19 @@ function fish(x, y, angle, size) {
   oval(c, 0.16, -0.02, 0.024, 0.024, "#1e3341")
   c.restore()
 }
-function tick() {
-  const next = schedule(new Date())
-  if (clock.textContent !== next.time) clock.textContent = next.time
-  if (next.scene !== scene) {
-    previousFrame = null
-    scene = next.scene
-    elapsed = 0
-    resize()
+function selectScene(next, preview) {
+  if (preview) {
+    pausedBeforePreview ??= paused
+    paused = false
+  } else if (pausedBeforePreview !== undefined) {
+    paused = pausedBeforePreview
+    pausedBeforePreview = undefined
   }
+  controls()
+  scene = next
+  previousFrame = null
+  elapsed = 0
+  resize()
 }
 function position(ctx) {
   ctx.translate(w * (mobile ? 0.5 : 0.734), h * (mobile ? 0.807 : 0.77))
@@ -274,7 +283,5 @@ new ResizeObserver(resize).observe(canvas)
 new MutationObserver(() => {
   if (night !== (document.documentElement.dataset.night === "true")) resize()
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-night"] })
-tick()
-setInterval(tick, 1000)
-document.addEventListener("visibilitychange", tick)
+connectTimeline(selectScene)
 requestAnimationFrame(frame)

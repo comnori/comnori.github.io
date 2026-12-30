@@ -79,8 +79,9 @@ export function bear(
     }
   }
   const bend = asleep ? 0.75 : bow * 0.35
+  let pointingPaw
   if (seated) {
-    seatedBody(mesh, seated, breath)
+    pointingPaw = seatedBody(mesh, seated, breath)
   } else {
     const torso = (x, y, z) =>
       project(x, y + breath - bend * (asleep ? 1 : (x + 1.3) / 2.6) + swim * (0.19 * x - 0.12), z)
@@ -231,12 +232,11 @@ export function bear(
   )
   ctx.putImageData(pixels, 0, 0)
   c.drawImage(canvas, -2.5, -3, 5, 5)
-  function anchor(x, y, z) {
-    const [u, v] = head(x, y, z)
-    return [u / unit - 2.5, v / unit - 3]
-  }
+  const local = ([u, v]) => [u / unit - 2.5, v / unit - 3]
+  const anchor = (x, y, z) => local(head(x, y, z))
+  const paw = pointingPaw && local(project(...pointingPaw))
   if (seated && !seated.gaming) glasses(c, anchor)
-  return { anchor, mouth: anchor(1, -0.22, 0), nose: anchor(1.025, 0, 0) }
+  return { anchor, paw, mouth: anchor(1, -0.22, 0), nose: anchor(1.025, 0, 0) }
 }
 
 // The last rings on each arm follow the prop held by that paw.
@@ -254,6 +254,7 @@ function seatedBody(mesh, pose, breath) {
     0,
     true,
   )
+  let pointingPaw
   const { read = 0, reach = 0, gaming = false } = pose
   for (const side of [-1, 1]) {
     // Paws pointing forward when sitting on the ice. The desk normally hides them.
@@ -269,15 +270,19 @@ function seatedBody(mesh, pose, breath) {
     }
     const sip = side === 1 ? (pose.sip ?? 0) : 0
     const chin = side === -1 ? (pose.think ?? 0) : 0
-    const tap = pose.tap * side
-    const lift = tap + (gaming ? 0.84 : 0.44 + read * 0.44 + sip * 1.06 + chin * 1.01)
+    const point = side === -1 && pose.point
+    const tap = (pose.tap ?? 0) * side
+    const lift = point ? point.lift : tap + (gaming ? 0.84 : 0.44 + read * 0.44 + sip * 1.06 + chin * 1.01)
     // Keep the paw on the handle as it travels from the desk to the muzzle.
-    const lateral = gaming
-      ? side * 0.72
-      : side === 1
-        ? 0.71 + read * 0.11 + reach * 0.78 - sip * 0.93
-        : -0.58 - read * 0.24 + chin * 0.52
+    const lateral = point
+      ? -point.out
+      : gaming
+        ? side * 0.72
+        : side === 1
+          ? 0.71 + read * 0.11 + reach * 0.78 - sip * 0.93
+          : -0.58 - read * 0.24 + chin * 0.52
     const extension = 1.02 + chin * 0.15
+    if (point) pointingPaw = [extension + 0.15, lift, lateral]
     mesh([
       [-0.31, 1.13, 0, 0, side * 0.53],
       [0.04, 1.09, 0.34, 0.31, side * 0.67],
@@ -289,6 +294,7 @@ function seatedBody(mesh, pose, breath) {
       [extension + 0.31, lift - 0.02, 0, 0, lateral],
     ])
   }
+  return pointingPaw
 }
 
 function glasses(c, anchor) {
