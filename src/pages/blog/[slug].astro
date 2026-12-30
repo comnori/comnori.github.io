@@ -84,6 +84,11 @@ const related = relatedPosts(post)
         </section>
       )}
       <a href="/blog/">← 글 목록</a>
+      <div
+        class="post-banner"
+        data-nosnippet>
+        <div class="banner-slot"></div>
+      </div>
       {import.meta.env.PUBLIC_UTTERANC_REPO && <Comments />}
     </article>
   </main>
@@ -189,5 +194,32 @@ const related = relatedPosts(post)
   }
   .related :global(svg) {
     flex-shrink: 0;
+  }
+  /* Reserve one AdSense banner using the space left beside the presenter. */
+  .post-banner {
+    container-type: inline-size;
+    margin-top: 32px;
+  }
+  .banner-slot {
+    margin-inline: auto;
+    width: min(100%, 320px);
+    min-height: 50px;
+  }
+  @container (min-width: 468px) {
+    .banner-slot {
+      width: 468px;
+      min-height: 60px;
+    }
+  }
+  @container (min-width: 728px) {
+    .banner-slot {
+      width: 728px;
+      min-height: 90px;
+    }
+  }
+  @media print {
+    .post-banner {
+      display: none;
+    }
   }
 </style>

@@ -6,32 +6,22 @@ import { ArrowDown, ArrowUpRight, Mail, Pause, Play, PawPrint, MapPin } from "@l
 const principles = [
   {
     title: "복잡성을 통제합니다",
-    url: "/blog/when_to_use_specific_reference_type_in_java/",
-    link: "Java에서 추상화의 범위 정하기",
     text: "AI 덕분에 코드를 작성하는 비용은 줄었습니다. 시스템을 이해하고 변경하는 비용도 줄었을까요? 기능을 추가할 때마다 변경이 어디까지 영향을 미치는지, 팀이 장기적으로 감당할 수 있는 구조인지 살핍니다.",
   },
   {
     title: "AI가 판단할 영역을 설계합니다",
-    url: "/blog/ai-refund-approval/",
-    link: "환불 에이전트의 승인 경계 설계",
     text: "같은 질문에도 모델의 답은 달라질 수 있습니다. 환불 요청의 의도는 AI가 해석하더라도, 환불 가능 금액과 승인 권한, 중복 지급 방지는 시스템이 보장해야 합니다.",
   },
   {
     title: "지식을 개발 환경에 내재화합니다",
-    url: "/blog/use-devcontainer/",
-    link: "개발 환경을 코드로 공유하는 방법",
     text: "도메인 규칙은 테스트로, 시스템 간의 약속은 인터페이스로, 설계 결정의 배경은 기록으로 남깁니다. 사람과 AI가 같은 맥락에서 작업하고 변경의 타당성을 검토할 수 있도록 합니다.",
   },
   {
     title: "검증 가능한 자율성을 추구합니다",
-    url: "/blog/agent-evaluation-cost/#실패를-어떻게-회귀-테스트로-바꿀까",
-    link: "실패를 회귀 테스트로 바꾸는 방법",
     text: "AI 에이전트에 부여할 권한은 실패의 영향과 복구 가능성에 따라 정합니다. 실제 실패 사례를 평가 데이터에 추가하고, 되돌리기 어려운 작업에는 사람의 승인을 요구합니다.",
   },
   {
     title: "기술의 가치를 사업 관점에서 판단합니다",
-    url: "/blog/agent-evaluation-cost/#정상-처리-한-건에-얼마가-드는가",
-    link: "정상 처리 한 건당 비용 계산",
     text: "모델을 선택할 때는 추론 비용과 응답 시간, 오류를 바로잡는 데 드는 인력까지 합쳐 업무 한 건의 처리 비용을 따집니다. 운영 부담과 공급자 의존성도 함께 고려합니다.",
   },
 ]
@@ -151,17 +141,12 @@ const career = [
         </h2>
       </div>
       <ol class="principles">
-        {principles.map(({ title, text, url, link }, index) => (
+        {principles.map(({ title, text }, index) => (
           <li>
             <span aria-hidden="true">0{index + 1}</span>
             <div>
               <h3>{title}</h3>
               <p>{text}</p>
-              <a
-                class="further"
-                href={url}>
-                {link} <ArrowUpRight size={15} />
-              </a>
             </div>
           </li>
         ))}

@@ -4,6 +4,10 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 
 const site = "https://comnori.github.io"
 const read = path => readFileSync(`dist${path}`, "utf8")
+const principles = read("/index.html").match(/<ol class="principles"[^>]*>(.*?)<\/ol>/s)?.[1]
+assert.ok(principles, "Missing development principles")
+assert.doesNotMatch(principles, /href="\/blog\//, "Keep blog links out of the individual principles")
+
 const blog = read("/blog/index.html")
 const posts = new Set(Array.from(blog.matchAll(/href="(\/blog\/[^/"]+\/)"/g), match => match[1]))
 const sources = readdirSync("src/posts").filter(file => file.endsWith(".mdx"))
@@ -72,7 +76,14 @@ for (const route of ["/", "/blog/", ...posts, "/404.html"]) {
   const html = read(route.endsWith("/") ? route + "index.html" : route)
   assert.ok(html.includes("<main") || html.includes("<article"), `Missing page content at ${route}`)
   if (route !== "/404.html") await checkMetadata(route, html)
+  const slots = html.match(/class="banner-slot"/g) ?? []
+  assert.equal(slots.length, posts.has(route) ? 1 : 0, `Unexpected banner count at ${route}`)
   if (posts.has(route)) {
+    const banner = html.indexOf('class="banner-slot"')
+    const byline = html.indexOf('class="byline"')
+    const comments = html.indexOf('class="comments"')
+    assert.ok(byline >= 0 && byline < banner, `Banner interrupts the article at ${route}`)
+    assert.ok(comments === -1 || banner < comments, `Banner must precede comments at ${route}`)
     assert.equal(html.match(/<h1\b/g)?.length, 1, `Expected one post title at ${route}`)
     for (const [, paragraph] of html.matchAll(/<p>([\s\S]*?)<\/p>/g)) {
       assert.doesNotMatch(paragraph, /^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/m, `Unrendered Markdown table at ${route}`)

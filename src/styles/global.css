@@ -615,17 +615,3 @@ article h2 {
     scroll-behavior: smooth;
   }
 }
-
-.further {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 10px;
-  color: #086b73;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-.further:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}

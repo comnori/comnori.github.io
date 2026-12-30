@@ -57,6 +57,7 @@ npm run dev
 
 - 홈 소개와 연락처는 `src/pages/index.astro`에 있습니다.
 - `src/posts/`에 MDX 파일을 추가합니다. 글마다 고유한 `title`, `description`, `date`(YYYY-MM-DD), `slug`(/로 시작하는 한 개의 경로 조각)를 지정합니다. `description`은 검색 설명과 본문 요약, 블로그 목록, RSS에 공통으로 사용합니다. `tags`가 겹치는 글을 최대 두 개까지 연결하며 목차는 2단계 제목으로 생성합니다.
+- 게시글 하단의 글 목록 링크와 댓글 사이에 Google AdSense 배너 한 자리만 확보합니다. `src/pages/blog/[slug].astro`의 `.banner-slot`은 본문 너비에 맞춰 최대 320×50, 468×60, 728×90px 공간을 예약합니다. 현재 광고 스크립트는 불러오지 않습니다. 연동할 때는 이 영역 안에 크기가 맞는 광고 단위를 넣으면 됩니다.
 - `src/scene.js`는 시간과 재생 제어를, `src/scene-renderer.js`는 화면 구성을, `src/igloo.js`는 출퇴근과 실내 활동을, `src/gaming.js`는 게임·코딩·영화 감상을, `src/sheltie.js`는 강아지와 달리기를 담당합니다. 입체 모델과 배경은 각각 `src/bear.js`, `src/landscape.js`에 있습니다.
 - GitHub 저장소 변수 GOOGLE_ANALYTICS_ACCOUNT와 UTTERANC_REPO가 있을 때 해당 서비스가 켜집니다. UTTERANC_THEME, UTTERANC_LABEL, UTTERANC_ISSUE_TERM도 선택적으로 사용합니다. 이 값은 공개 페이지에 포함됩니다.
 
