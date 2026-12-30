@@ -2,6 +2,9 @@ import { bear } from "./bear"
 import { box, oval, poly, smooth } from "./drawing"
 
 const { sin, cos, PI } = Math
+const seatX = 0.84
+const bearYaw = 0.19
+const monitorYaw = 0.52
 
 // All headset parts use the same head-space projection as the glasses and ears.
 function headphones(c, anchor, light) {
@@ -44,59 +47,45 @@ function headphones(c, anchor, light) {
 }
 
 // Align the two grips with the animated paws, including their opposing lifts.
-function controller(c, [left, right], t, light) {
+function controllerBack(c, [left, right], t, light) {
   c.save()
   c.translate((left[0] + right[0]) / 2, (left[1] + right[1]) / 2)
   c.rotate(Math.atan2(right[1] - left[1], right[0] - left[0]))
   c.scale(Math.hypot(right[0] - left[0], right[1] - left[1]), 1)
 
-  // Curved grips, shoulder buttons and the recessed bridge between both hands.
+  // The control face points away from the camera. The shoulder triggers,
+  // rear shell and the fingers curled around the grips are visible here.
+  box(c, -0.42, -0.215, 0.84, 0.339, 0.096, "#13233b")
+  box(c, -0.34, -0.194, 0.68, 0.28, 0.079, "#405879")
+  box(c, -0.207, -0.088, 0.414, 0.168, 0.039, "#203451")
+  box(c, -0.189, -0.072, 0.378, 0.138, 0.026, "#344b6a")
+  box(c, -0.141, -0.157, 0.282, 0.032, 0.016, light)
   for (const side of [-1, 1]) {
     c.save()
     c.scale(side, 1)
-    box(c, 0.245, -0.29, 0.238, 0.127, 0.052, "#101c2d")
-    c.beginPath()
-    c.moveTo(-0.006, -0.235)
-    c.lineTo(0.368, -0.239)
-    c.bezierCurveTo(0.61, -0.238, 0.614, 0.03, 0.623, 0.218)
-    c.bezierCurveTo(0.627, 0.342, 0.493, 0.369, 0.411, 0.27)
-    c.lineTo(0.275, 0.106)
-    c.lineTo(-0.006, 0.106)
-    c.fillStyle = "#15243f"
-    c.fill()
-    c.restore()
-  }
-  box(c, -0.554, -0.228, 1.108, 0.302, 0.138, "#465e82")
-  box(c, -0.173, -0.201, 0.346, 0.108, 0.04, "#1b2d46")
-  box(c, -0.109, -0.155, 0.218, 0.036, 0.017, light)
-  box(c, -0.423, -0.129, 0.18, 0.06, 0.012, "#102138")
-  box(c, -0.363, -0.189, 0.06, 0.18, 0.012, "#102138")
-  for (let i = 0; i < 4; i++) {
-    const a = (i * PI) / 2
-    oval(
-      c,
-      0.333 + 0.085 * cos(a),
-      -0.1 + 0.074 * sin(a),
-      0.036,
-      0.036,
-      ["#fa8072", "#6ae8bc", "#86c8ff", "#ffcf55"][i],
-    )
-  }
-  for (const side of [-1, 1]) {
-    c.save()
-    c.scale(side, 1)
-    oval(c, 0.168, 0.017, 0.086, 0.076, "#101e34")
-    oval(c, 0.168 + 0.012 * sin(5 * t), -0.001, 0.061, 0.046, "#253958")
-    // Wrap the tips of each paw around the handle, leaving the controls exposed.
     const press = (1 + sin(t * 9 + side * 1.67)) / 2
+    const trigger = -0.284 + 0.036 * press
+    box(c, 0.243, trigger, 0.249, 0.151, 0.06, "#101c2d")
+    box(c, 0.268, trigger + 0.018, 0.201, 0.031, 0.015, "#5b7290")
+    c.beginPath()
+    c.moveTo(0.218, -0.211)
+    c.lineTo(0.419, -0.218)
+    c.bezierCurveTo(0.591, -0.21, 0.641, 0.061, 0.61, 0.225)
+    c.bezierCurveTo(0.592, 0.331, 0.467, 0.342, 0.391, 0.237)
+    c.lineTo(0.246, 0.049)
+    c.closePath()
+    c.fillStyle = "#172941"
+    c.fill()
+    poly(c, "#304662", 0.265, -0.168, 0.432, -0.166, 0.549, 0.225, 0.451, 0.19, 0.256, -0.019)
+    oval(c, 0.323, -0.113, 0.023, 0.023, "#15263c")
     c.rotate(-0.21)
     const fur = c.createLinearGradient(0.45, 0, 0.688, 0.128)
     fur.addColorStop(0, "#fff9ea")
     fur.addColorStop(1, side > 0 ? "#c3ccd0" : "#ede5d5")
-    oval(c, 0.501 - press * 0.029, 0.015 + press * 0.026, 0.114, 0.068, fur)
+    oval(c, 0.502, trigger + 0.18, 0.121, 0.072, fur)
     for (let i = 0; i < 3; i++) {
-      const x = 0.537 + 0.014 * i
-      const y = 0.11 + 0.069 * i
+      const x = 0.487 + 0.021 * i
+      const y = 0.013 + 0.087 * i
       oval(c, x, y, 0.115, 0.058, "#9baab7")
       oval(c, x, y - 0.014, 0.113, 0.056, fur)
     }
@@ -112,10 +101,10 @@ function screenColor(t) {
 
 function monitorBack(c, light) {
   c.save()
-  c.translate(-1.192, -1.281)
-  // Faceted rear housing, vents and light strips on both sides of the mount.
+  c.translate(-1.27, -1.281)
   c.save()
-  c.transform(1, -0.066, 0, 1, 0, 0)
+  // The right edge is closer to the camera, so the display faces the bear.
+  c.transform(cos(monitorYaw), 0.24 * sin(monitorYaw), 0, 1, 0, 0)
   box(c, -1.02, -0.671, 2.135, 1.305, 0.083, "#586f8b")
   box(c, -1.084, -0.636, 2.147, 1.303, 0.082, "#122138")
   box(c, -1.052, -0.609, 2.086, 1.206, 0.057, "#334962")
@@ -139,18 +128,22 @@ function monitorBack(c, light) {
     c.stroke()
     c.restore()
   }
-  c.restore()
-  // The upright and its hinge are in front of the backplate.
+  // The hinge follows the panel, while the stand remains upright.
   oval(c, 0, 0, 0.353, 0.346, "#102036")
   oval(c, 0, 0, 0.304, 0.304, light)
   oval(c, 0, 0, 0.255, 0.255, "#20324c")
-  box(c, -0.143, 0.097, 0.286, 0.976, 0.034, "#13233a")
-  box(c, -0.096, 0.144, 0.152, 0.899, 0.026, "#3c536b")
   oval(c, 0, 0, 0.19, 0.19, "#314962")
   oval(c, 0, 0.035, 0.084, 0.057, light)
   for (let i = -1.5; i <= 1.5; i++) oval(c, i * 0.059, -0.081 + i * i * 0.023, 0.023, 0.032, light)
-  poly(c, "#16283f", -0.139, 0.967, 0.139, 0.967, 0.591, 1.137, -0.591, 1.137)
-  poly(c, "#415875", -0.106, 0.967, 0.12, 0.967, 0.534, 1.098, -0.526, 1.098)
+  c.restore()
+  box(c, -0.143, 0.097, 0.286, 0.976, 0.034, "#13233a")
+  box(c, -0.096, 0.144, 0.152, 0.899, 0.026, "#3c536b")
+  c.save()
+  c.translate(0, 1.052)
+  c.transform(cos(monitorYaw), 0.18 * sin(monitorYaw), -0.36, 1, 0, 0)
+  poly(c, "#16283f", -0.139, -0.085, 0.139, -0.085, 0.591, 0.085, -0.591, 0.085)
+  poly(c, "#415875", -0.106, -0.085, 0.12, -0.085, 0.534, 0.046, -0.526, 0.046)
+  c.restore()
   c.restore()
 }
 
@@ -163,32 +156,46 @@ const keyRows = [
   [1.25, 1.25, 1.25, 5.5, 1.25, 1.25, 1.25, 1],
 ]
 
-function keyboard(c, t, paws) {
+function keyboardAndMouse(c, t, paws) {
   c.save()
-  c.translate(0.65, -0.235)
-  box(c, -1.009, 0.12, 2.018, 0.136, 0.048, "#102037")
-  poly(c, "#273b56", -1.01, 0.186, -0.848, -0.218, 0.848, -0.218, 1.01, 0.186)
-  const typingSide = sin(t * 14) < 0 ? 1 : 0
+  // In desk coordinates, +x points to the bear's right and +y toward its body.
+  const center = (paws[0][0] + paws[1][0]) / 2
+  c.transform(-cos(bearYaw), -0.21 * sin(bearYaw), 2.1 * sin(bearYaw), -cos(bearYaw), center, -0.218)
+
+  // Right-handed mouse, with the wheel and buttons toward the monitor.
+  c.save()
+  c.translate(1.206, -0.012)
+  oval(c, 0, -0.016, 0.147, 0.171, "#8e533a")
+  oval(c, 0, 0, 0.139, 0.165, "#162a42")
+  oval(c, 0, 0.023, 0.127, 0.134, "#415c79")
+  box(c, -0.009, -0.15, 0.018, 0.128, 0.008, "#162a42")
+  box(c, -0.024, -0.106, 0.048, 0.079, 0.019, "#6ee6ed")
+  c.restore()
+
+  box(c, -1.009, -0.208, 2.018, 0.113, 0.043, "#102037")
+  poly(c, "#273b56", -1.01, -0.168, 1.01, -0.168, 0.848, 0.216, -0.848, 0.216)
   const press = Math.floor((t * 14) / PI)
+  const activeX = (center - paws[press % 2][0]) / cos(bearYaw)
   keyRows.forEach((keys, row) => {
-    const pitch = 0.113 + 0.005 * row
-    const y = -0.216 + row * 0.079
+    const pitch = 0.134 - 0.005 * row
+    const y = -0.155 + row * 0.073
     let x = -7 * pitch
     keys.forEach((width, index) => {
       const w = pitch * width - 0.017
-      const active = row === 1 + (press % 3) && index === 2 + 5 * typingSide + (press % 2)
+      const active = row === 1 + (press % 3) && x <= activeX && activeX < x + pitch * width
       const accent = (row === 0 && !index) || (row === 2 && index === keys.length - 1)
       const color = active ? "#54eee5" : accent ? "#ffa968" : width >= 1.25 && width < 5 ? "#7098b5" : "#dfecf1"
-      box(c, x, y, w, 0.072, 0.012, "#52718c")
-      box(c, x, y + (active ? 0.02 : 0), w, 0.05, 0.01, color)
+      box(c, x, y, w, 0.068, 0.012, "#52718c")
+      box(c, x, y + (active ? 0 : 0.018), w, 0.05, 0.01, color)
       x += pitch * width
     })
   })
   c.restore()
-  // Draw the leading edge of each paw over the top rows as the keys depress.
+  // Draw the tips of the paws over the keycaps.
   for (const [x, y] of paws) {
+    oval(c, x, y + 0.031, 0.154, 0.117, "#fff7e7")
     for (let i = -1; i <= 1; i++) {
-      const u = 0.84 + x + i * 0.089
+      const u = x + i * 0.089
       const v = y + 0.12 - i * i * 0.023
       oval(c, u, v, 0.07, 0.081, "#a5b1bc")
       oval(c, u, v - 0.022, 0.069, 0.088, i > 0 ? "#e8e4d9" : "#fff7e7")
@@ -214,36 +221,34 @@ export function atDesk(c, unit, t, night, playing) {
   box(c, 0.75, 0.08, 0.18, 0.27, 0.033, "#162c45")
   box(c, 0.27, 0.286, 1.15, 0.078, 0.039, "#19304b")
   c.save()
-  c.translate(0.84, 0)
+  c.translate(seatX, 0)
   chair(c, false)
   const { anchor, paws } = bear(c, unit * 0.95, {
-    angle: 1.39,
+    angle: PI / 2 - bearYaw,
     breath: 0.025 * sin(3 * t),
     seated: {
       turn: -0.083 + 0.058 * sin(3 * t),
       tilt: 0.14 + 0.057 * cos(t * 3),
       tap: playing ? 0.025 * sin(9 * t) + rock : 0.063 * sin(t * 14),
-      hold: playing ? { height: 0.974 + 0.033 * sin(4 * t), width: 0.53 } : { height: 0.715, width: 0.39 },
+      hold: playing ? { height: 0.974 + 0.033 * sin(4 * t), width: 0.53 } : { height: 0.69, width: 0.39 },
       glasses: !playing,
       screen,
     },
   })
   box(c, -0.97, 0.054, 1.93, 0.16, 0.076, "#203858")
-  if (playing) {
-    headphones(c, anchor, light)
-    controller(c, paws, t, light)
-  }
+  if (playing) headphones(c, anchor, light)
   c.restore()
 
   box(c, -2.26, -0.003, 4.53, 0.181, 0.046, "#29354c")
-  poly(c, "#c88055", -2.12, -0.42, 2.1, -0.42, 2.27, 0.022, -2.26, 0.022)
+  poly(c, "#c88055", -2.12, -0.475, 2.1, -0.475, 2.27, 0.022, -2.26, 0.022)
   box(c, -2.19, 0.034, 4.385, 0.047, 0.02, light)
   monitorBack(c, light)
-  if (!playing) {
-    keyboard(c, t, paws)
-    oval(c, 1.862, -0.165, 0.14, 0.114, "#304056")
-    box(c, 1.85, -0.242, 0.024, 0.069, 0.01, light)
-  }
+  // Both devices follow the paws above the desk's back edge.
+  c.save()
+  c.translate(seatX, 0)
+  if (playing) controllerBack(c, paws, t, light)
+  else keyboardAndMouse(c, t, paws)
+  c.restore()
 }
 
 // A short silent film: a balloon drifting over layers of mountains.
