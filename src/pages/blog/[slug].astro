@@ -1,5 +1,6 @@
 ---
 import Layout from "../../Layout.astro"
+import PostTable from "../../components/PostTable.astro"
 import { posts } from "../../posts"
 export function getStaticPaths() {
   return posts.map(post => ({ params: { slug: post.slug.slice(1) }, props: post }))
@@ -11,7 +12,7 @@ const { title, date, Content } = Astro.props
   <article>
     <time>{date}</time>
     <h1>{title}</h1>
-    <Content />
+    <Content components={{ table: PostTable }} />
     <a href="/blog/">← 글 목록</a>
     {import.meta.env.PUBLIC_UTTERANC_REPO && (
       <script

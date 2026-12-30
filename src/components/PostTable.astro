@@ -1,0 +1,71 @@
+<div
+  class="post-table"
+  role="region"
+  aria-label="표"
+  tabindex="0">
+  <small>↔ 좌우로 스크롤해 다른 열도 확인하세요.</small>
+  <table {...Astro.props}>
+    <slot />
+  </table>
+</div>
+
+<style>
+  .post-table {
+    container-type: inline-size;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-block: 1.25em;
+  }
+  small {
+    display: none;
+    position: sticky;
+    left: 0;
+    padding: 6px 12px;
+  }
+  table {
+    width: 100%;
+    border-spacing: 0;
+    line-height: 1.65;
+    font-size: 0.9375rem;
+    word-break: keep-all;
+    text-align: left;
+  }
+  table :global(:is(th, td)) {
+    min-width: 11.5rem;
+    padding: 12px;
+    vertical-align: top;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  table :global(:is(th, td):first-child) {
+    position: sticky;
+    left: 0;
+    min-width: 6rem;
+    width: 14%;
+  }
+  table :global(:is(th, td):not(:last-child)) {
+    border-right: 1px solid var(--line);
+  }
+  table :global(th) {
+    background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+    text-align: left;
+  }
+  @container (width < 29rem) {
+    small:has(+ table th:nth-child(3)) {
+      display: block;
+    }
+    table :global(th:first-child) {
+      width: 6rem;
+    }
+    table :global(th:not(:first-child)) {
+      min-width: calc(100cqw - 6rem);
+      scroll-snap-align: start;
+      scroll-margin-left: 6rem;
+    }
+  }
+  table :global(tbody tr:last-child td) {
+    border-bottom: 0;
+  }
+</style>

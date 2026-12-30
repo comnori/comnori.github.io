@@ -19,6 +19,12 @@ for (const route of ["/", "/blog/", ...posts]) {
 for (const route of ["/", "/blog/", ...posts, "/404.html"]) {
   const html = read(route.endsWith("/") ? route + "index.html" : route)
   assert.ok(html.includes("<main") || html.includes("<article"), `Missing page content at ${route}`)
+  if (posts.has(route)) {
+    assert.equal(html.match(/<h1\b/g)?.length, 1, `Expected one post title at ${route}`)
+    for (const [, paragraph] of html.matchAll(/<p>([\s\S]*?)<\/p>/g)) {
+      assert.doesNotMatch(paragraph, /^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/m, `Unrendered Markdown table at ${route}`)
+    }
+  }
   for (const [, link] of html.matchAll(/(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
     const path = decodeURI(new URL(link, site).pathname)
     const file = "dist" + (path.endsWith("/") ? path + "index.html" : path)

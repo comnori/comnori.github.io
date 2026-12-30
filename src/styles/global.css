@@ -269,6 +269,10 @@ article,
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
+article h1 {
+  word-break: keep-all;
+  text-wrap: balance;
+}
 article h1,
 .posts h1 {
   font-size: clamp(30px, 4vw, 46px);
@@ -293,19 +297,11 @@ article time {
   margin: 0;
   opacity: 0.75;
 }
-pre,
-table {
-  display: block;
+pre {
   overflow: auto;
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
-}
-td,
-th {
-  min-width: 120px;
-  padding: 10px;
-  border-bottom: 1px solid var(--line);
 }
 article img {
   max-width: 100%;
