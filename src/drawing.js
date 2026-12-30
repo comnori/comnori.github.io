@@ -1,3 +1,11 @@
+export function createSurface(width, height) {
+  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(width, height)
+  const canvas = document.createElement("canvas")
+  canvas.width = width
+  canvas.height = height
+  return canvas
+}
+
 export const mix = (a, b, t) => a + (b - a) * t
 export function smooth(t, start, end) {
   const u = Math.max(0, Math.min(1, (t - start) / (end - start)))

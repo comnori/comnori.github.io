@@ -159,27 +159,39 @@ function playback() {
   toggle.setAttribute("aria-label", paused ? "발표 재생" : "발표 일시 정지")
   if (!paused && !document.hidden) frame = requestAnimationFrame(animate)
 }
-function section() {
-  let next = 0
-  for (let i = 1; i < slides.length; i++) {
-    if (slides[i].heading.getBoundingClientRect().top > innerHeight * 0.34) break
-    next = i
-  }
-  if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2) next = slides.length - 1
+// Recompute heading offsets when the article reflows (including opening the TOC).
+// The scroll handler only compares numbers once per animation frame.
+let offsets = []
+let pending = false
+function section(force = false) {
+  pending = false
+  const marker = scrollY + innerHeight * 0.34
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+  const next = atEnd
+    ? slides.length - 1
+    : Math.max(
+        0,
+        offsets.findLastIndex(top => top <= marker),
+      )
   if (index !== next) {
     index = next
     elapsed = 0
     draw()
-  }
+  } else if (force) draw()
 }
 function resize() {
+  offsets = slides.map(({ heading }) => heading.getBoundingClientRect().top + scrollY)
   const dpr = Math.min(devicePixelRatio, 2)
-  canvas.width = canvas.clientWidth * dpr
-  canvas.height = canvas.clientHeight * dpr
-  const ratio = canvas.width / 400
-  c.setTransform(ratio, 0, 0, ratio, 0, 0)
-  section()
-  draw()
+  const width = Math.round(canvas.clientWidth * dpr)
+  const height = Math.round(canvas.clientHeight * dpr)
+  const changed = canvas.width !== width || canvas.height !== height
+  if (changed) {
+    canvas.width = width
+    canvas.height = height
+    const ratio = canvas.width / 400
+    c.setTransform(ratio, 0, 0, ratio, 0, 0)
+  }
+  section(changed)
 }
 toggle.onclick = () => {
   paused = !paused
@@ -190,8 +202,19 @@ reduced.onchange = () => {
   playback()
 }
 document.addEventListener("visibilitychange", playback)
-window.addEventListener("scroll", section, { passive: true })
-new ResizeObserver(resize).observe(canvas)
+window.addEventListener(
+  "scroll",
+  () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => section())
+  },
+  { passive: true },
+)
+const layout = new ResizeObserver(resize)
+layout.observe(canvas)
+layout.observe(document.querySelector("article"))
+window.addEventListener("resize", resize)
 new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-night"] })
 resize()
 playback()

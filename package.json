@@ -16,10 +16,16 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.6",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
     "@hyunbinseo/holidays-kr": "^5.2027.3",
     "@lucide/astro": "^1.96.0",
-    "astro": "^6.4.8"
+    "astro": "^6.4.8",
+    "web-vitals": "^6.2.3"
+  },
+  "devDependencies": {
+    "@fontsource/nanum-gothic": "^6.0.1",
+    "@napi-rs/canvas": "^1.2.1"
   }
 }

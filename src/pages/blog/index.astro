@@ -1,18 +1,64 @@
 ---
 import Layout from "../../Layout.astro"
 import { posts } from "../../posts"
+import { blog } from "../../site"
+import { Rss } from "@lucide/astro"
 ---
 
-<Layout title="블로그">
+<Layout {...blog}>
   <main class="posts">
-    <h1>
-      블로그<span>.</span>
-    </h1>
-    {posts.map(({ slug, title, date }) => (
-      <a href={`/blog${slug}/`}>
-        <time>{date}</time>
-        {title}
+    <div class="blog-heading">
+      <h1>
+        기술 블로그<span>.</span>
+      </h1>
+      <a
+        href="/rss.xml"
+        aria-label="기술 블로그 RSS 구독">
+        <Rss size={17} /> RSS
+      </a>
+    </div>
+    {posts.map(({ url, title, description, date }) => (
+      <a href={url}>
+        <time datetime={date}>{date}</time>
+        <div>
+          <strong>{title}</strong>
+          <p>{description}</p>
+        </div>
       </a>
     ))}
   </main>
 </Layout>
+
+<style>
+  .blog-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .blog-heading h1 {
+    margin: 0;
+  }
+  .blog-heading a {
+    border: 0;
+    gap: 6px;
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+  }
+  strong {
+    font-size: 1.2rem;
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  p {
+    color: var(--ink);
+    opacity: 0.79;
+    margin: 6px 0 0;
+    line-height: 1.7;
+    font-size: 0.96rem;
+    font-weight: 400;
+    word-break: keep-all;
+  }
+</style>

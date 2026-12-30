@@ -1,0 +1,40 @@
+---
+const repo = import.meta.env.PUBLIC_UTTERANC_REPO
+---
+
+<section
+  class="comments"
+  aria-label="댓글"
+  data-repo={repo}
+  data-theme={import.meta.env.PUBLIC_UTTERANC_THEME || "preferred-color-scheme"}
+  data-label={import.meta.env.PUBLIC_UTTERANC_LABEL}
+  data-term={import.meta.env.PUBLIC_UTTERANC_ISSUE_TERM || "pathname"}></section>
+<script>
+  const container = document.querySelector<HTMLElement>(".comments")
+  if (container) {
+    const observer = new IntersectionObserver(
+      entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        observer.disconnect()
+        const script = document.createElement("script")
+        script.src = "https://utteranc.es/client.js"
+        script.async = true
+        script.crossOrigin = "anonymous"
+        const { repo, theme, term, label } = container.dataset
+        script.setAttribute("repo", repo!)
+        script.setAttribute("theme", theme!)
+        script.setAttribute("issue-term", term!)
+        if (label) script.setAttribute("label", label)
+        container.append(script)
+      },
+      { rootMargin: "600px" },
+    )
+    observer.observe(container)
+  }
+</script>
+<style>
+  .comments {
+    margin-top: 32px;
+    min-height: 280px;
+  }
+</style>

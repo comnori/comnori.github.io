@@ -1,13 +1,17 @@
 ---
-import "@fontsource-variable/plus-jakarta-sans"
+import Metadata from "./components/Metadata.astro"
 import { Sun, Moon, Monitor, ChevronDown, Check } from "@lucide/astro"
 import "./styles/global.css"
 const analytics = import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ACCOUNT
-const { title, home = false } = Astro.props
+const google = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION
+const naver = import.meta.env.PUBLIC_NAVER_SITE_VERIFICATION
+const { home = false } = Astro.props
 ---
 
 <!doctype html>
-<html lang="ko">
+<html
+  lang="ko"
+  data-analytics={analytics || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -18,15 +22,25 @@ const { title, home = false } = Astro.props
       rel="icon"
       href="/bear.svg"
     />
-    <title>{title} · comnori</title>
-    <link
-      rel="canonical"
-      href={new URL(Astro.url.pathname, Astro.site)}
-    />
+    <Metadata {...Astro.props} />
+    {google && (
+      <meta
+        name="google-site-verification"
+        content={google}
+      />
+    )}
+    {naver && (
+      <meta
+        name="naver-site-verification"
+        content={naver}
+      />
+    )}
     <script is:inline>
       function updateLight(mode) {
         const root = document.documentElement
-        const hour = Number(root.dataset.previewHour ?? new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
+        const hour = Number(
+          root.dataset.previewHour ?? new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }),
+        )
         root.dataset.mode = mode
         root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 20 || hour < 8)))
       }
@@ -36,22 +50,11 @@ const { title, home = false } = Astro.props
         updateLight("auto")
       }
     </script>
-    {analytics && <script
-      is:inline
-      define:vars={{ analytics }}>
-      if (navigator.doNotTrack !== "1") {
-        const tag = document.createElement("script")
-        tag.async = true
-        tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(analytics)
-        document.head.append(tag)
-        window.dataLayer = window.dataLayer || []
-        function gtag() {
-          window.dataLayer.push(arguments)
-        }
-        gtag("js", new Date())
-        gtag("config", analytics)
-      }
-    </script>}
+    <script>
+      import { reportVitals } from "./analytics.js"
+      const id = document.documentElement.dataset.analytics
+      if (id && navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) reportVitals(id)
+    </script>
   </head>
   <body class:list={{ home }}>
     <header>
@@ -126,10 +129,13 @@ const { title, home = false } = Astro.props
         if (document.documentElement.dataset.mode === "auto") updateLight("auto")
       }
       document.addEventListener("visibilitychange", refreshLight)
-      setTimeout(() => {
-        refreshLight()
-        setInterval(refreshLight, 60000)
-      }, 60000 - (Date.now() % 60000))
+      setTimeout(
+        () => {
+          refreshLight()
+          setInterval(refreshLight, 60000)
+        },
+        60000 - (Date.now() % 60000),
+      )
     </script>
   </body>
 </html>

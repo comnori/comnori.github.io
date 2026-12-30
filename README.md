@@ -52,6 +52,21 @@ npm run dev
 ## 콘텐츠와 동작
 
 - 홈 소개와 연락처는 `src/pages/index.astro`에 있습니다.
-- `src/posts/`에 MDX 파일을 추가합니다. 첫머리에 title, date(YYYY-MM-DD), slug(/로 시작하는 한 개의 경로 조각)를 지정하면 /blog 아래에 글이 생성됩니다.
-- `src/scene.js`는 장면 전환과 야외 활동을, `src/igloo.js`는 출퇴근과 실내 활동을, `src/gaming.js`는 게임·코딩·영화 감상을, `src/sheltie.js`는 강아지와 달리기를 담당합니다. 입체 모델과 배경은 각각 `src/bear.js`, `src/landscape.js`에 있습니다.
+- `src/posts/`에 MDX 파일을 추가합니다. 글마다 고유한 `title`, `description`, `date`(YYYY-MM-DD), `slug`(/로 시작하는 한 개의 경로 조각)를 지정합니다. `description`은 검색 설명과 본문 요약, 블로그 목록, RSS에 공통으로 사용합니다. `tags`가 겹치는 글을 최대 두 개까지 연결하며 목차는 2단계 제목으로 생성합니다.
+- `src/scene.js`는 시간과 재생 제어를, `src/scene-renderer.js`는 화면 구성을, `src/igloo.js`는 출퇴근과 실내 활동을, `src/gaming.js`는 게임·코딩·영화 감상을, `src/sheltie.js`는 강아지와 달리기를 담당합니다. 입체 모델과 배경은 각각 `src/bear.js`, `src/landscape.js`에 있습니다.
 - GitHub 저장소 변수 GOOGLE_ANALYTICS_ACCOUNT와 UTTERANC_REPO가 있을 때 해당 서비스가 켜집니다. UTTERANC_THEME, UTTERANC_LABEL, UTTERANC_ISSUE_TERM도 선택적으로 사용합니다. 이 값은 공개 페이지에 포함됩니다.
+
+## 검색 노출과 공유
+
+- 글을 의미 있게 수정했을 때만 MDX에 `updated: YYYY-MM-DD`를 기록합니다. 생략하면 발행일을 사용합니다. 홈 소개를 수정하면 `src/site.js`의 `profile.updated`도 갱신합니다. 이 날짜가 구조화 데이터와 사이트맵에 들어갑니다.
+- `src/components/Metadata.astro`가 페이지 유형별 JSON-LD와 공유 태그를 생성합니다. `src/pages/og/[image].png.js`가 빌드 시 백곰과 제목을 담은 1200×630 PNG를 만듭니다. 이미지 렌더링용 나눔고딕은 브라우저에 전송하지 않습니다.
+- [RSS](https://comnori.github.io/rss.xml)와 [사이트맵](https://comnori.github.io/sitemap-index.xml)은 빌드 시 갱신합니다. `robots.txt`는 공개 경로의 수집을 허용합니다.
+- 검색 서비스의 소유권 확인이 필요한 경우 GitHub Actions 저장소 변수 `GOOGLE_SITE_VERIFICATION`과 `NAVER_SITE_VERIFICATION`에 각 서비스의 HTML 메타 태그에서 발급한 content 값만 설정합니다. 배포 후 해당 서비스에서 소유권 확인을 마치고 사이트맵을 제출합니다.
+
+## 성능 확인
+
+홈의 렌더링은 Web Worker와 OffscreenCanvas를 사용합니다. 지원하지 않는 브라우저는 동일한 장면을 메인 스레드에서 그립니다. 저사양 기기나 지속적으로 느린 환경에서는 초당 20프레임과 최대 1.25배 해상도로 조정합니다.
+
+`GOOGLE_ANALYTICS_ACCOUNT`에 GA4 측정 ID가 설정된 경우에만 Web Vitals를 수집합니다. Do Not Track 또는 Global Privacy Control이 활성화되어 있으면 분석 스크립트를 로드하지 않습니다. 로컬에서 변수 이름 앞에 `PUBLIC_`을 붙여 같은 설정을 시험할 수 있습니다.
+
+GA4의 `LCP`, `INP`, `CLS` 이벤트에서 `metric_value`는 원래 값(시간은 ms), `metric_rating`은 등급, `metric_id`는 측정 식별자입니다. 집계용 `value`는 변화량을 반올림하며 CLS만 1,000배 합니다. 기기 유형별 최근 28일의 75백분위수는 Search Console의 코어 웹 바이탈 보고서나 원시 이벤트 데이터로 확인합니다. 방문 표본이 적으면 보고서가 표시되지 않을 수 있습니다.

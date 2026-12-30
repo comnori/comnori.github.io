@@ -26,8 +26,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - name: Build Astro (GA4 ${{ vars.GOOGLE_ANALYTICS_ACCOUNT && 'enabled' || 'off' }})
+        run: npm run build
         env:
+          PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          PUBLIC_NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
           PUBLIC_GOOGLE_ANALYTICS_ACCOUNT: ${{ vars.GOOGLE_ANALYTICS_ACCOUNT }}
           PUBLIC_UTTERANC_REPO: ${{ vars.UTTERANC_REPO }}
           PUBLIC_UTTERANC_THEME: ${{ vars.UTTERANC_THEME }}

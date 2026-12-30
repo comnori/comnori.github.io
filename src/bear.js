@@ -1,8 +1,8 @@
+import { createSurface } from "./drawing"
+
 // Orthographic low-poly model. Each ring is [axis position, centre, radius, half width].
 // A small depth buffer lets intersecting joints articulate without requiring WebGL.
-const canvas = document.createElement("canvas")
-const ctx = canvas.getContext("2d")
-let pixels, depth
+let canvas, ctx, pixels, depth
 const tau = Math.PI * 2
 const { cos, sin } = Math
 function triangle(a, b, c, color, screen, isHead) {
@@ -53,11 +53,13 @@ export function bear(
   c,
   scale,
   { angle, stride = 0, phase = 0, breath = 0, asleep = false, bow = 0, swipe = 0, reach = 0, swim = 0, seated },
+  surface = createSurface,
 ) {
   const unit = Math.min(200, Math.ceil(scale * 1.55))
   const n = unit * 5
-  if (!pixels || n !== canvas.width) {
-    canvas.width = canvas.height = n
+  if (!canvas || n !== canvas.width) {
+    canvas = surface(n, n)
+    ctx = canvas.getContext("2d")
     pixels = ctx.createImageData(n, n)
     depth = new Float32Array(n * n)
   }

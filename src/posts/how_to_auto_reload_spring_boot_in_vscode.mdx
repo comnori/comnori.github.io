@@ -2,10 +2,9 @@
 title: vscode에서 스프링 부트를 자동으로 다시 로드하는 방법
 slug: /how_to_auto_reload_spring_boot_in_vscode
 date: 2024-01-10
-description: VSCode에서 Java 프로젝트를 개발할 때, 자동 빌드 후 Spring 리로드가 되지 않는 것은 매우 불편한 문제이다. 이를 해결해 봅시다.
-tags:
-    - springboot
-    - vscode
+updated: 2026-12-30
+description: VS Code의 launch.json에서 Gradle 연속 빌드와 Spring Boot 실행을 하나의 compound로 묶습니다. DevTools가 빌드 결과의 변경을 감지하도록 두 작업을 함께 실행하는 설정을 소개합니다.
+tags: [java, spring, springboot, vscode, 개발 환경]
 ---
 
 VSCode에서 Java 프로젝트를 개발할 때, 자동 빌드 후 Spring 리로드가 되지 않는 것은 매우 불편한 문제이다.
@@ -26,6 +25,8 @@ gradle bootRun
 이 문제를 해결하기 위한 한 가지 방법은 VSCode의 `launch`의 `compounds`를 사용하는 것이다. `compounds`는 여러 개의 `launch`을 하나로 묶어서 실행할 수 있는 기능이다.
 
 ## 해결 방안
+
+이 예제는 Spring Boot DevTools가 활성화되고 Gradle 빌드 결과가 실행 중인 애플리케이션의 클래스패스에 포함된 구성을 전제로 합니다.
 
 ```json
 {
@@ -54,7 +55,7 @@ gradle bootRun
     {
       "name": "Auto build",
       "configurations": [
-        "Run gradle start",
+        "Run gradle continuous",
         "Spring Boot-BaseApplication"
       ],
       "stopAll": true
@@ -65,7 +66,7 @@ gradle bootRun
 
 > 위와 같이 `launch.json`을 수정하면, `Auto build`라는 이름의 `compounds`를 생성할 수 있다.
 > 
-> 이 `compounds`를 실행하면, `Run gradle continuous`와 `Spring Boot-BaseApplication`이 순차적으로 실행된다.
+> 이 `compounds`를 실행하면, `Run gradle continuous`와 `Spring Boot-BaseApplication`이 함께 실행된다.
 
 이 방법은 터미널을 각각 기동해야 하던 것을 한번에 기동함으로서 번거로움을 없앨 수 있습니다.
 

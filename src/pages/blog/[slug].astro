@@ -2,32 +2,192 @@
 import Layout from "../../Layout.astro"
 import Presenter from "../../components/Presenter.astro"
 import PostTable from "../../components/PostTable.astro"
-import { posts } from "../../posts"
+import Comments from "../../components/Comments.astro"
+import { posts, relatedPosts } from "../../posts"
+import { author } from "../../site"
+import { ArrowLeft, ArrowUpRight } from "@lucide/astro"
 export function getStaticPaths() {
   return posts.map(post => ({ params: { slug: post.slug.slice(1) }, props: post }))
 }
-const { title, date, Content } = Astro.props
+const post = Astro.props
+const { title, description, date, updated, headings, Content } = post
+const related = relatedPosts(post)
 ---
 
-<Layout title={title}>
+<Layout
+  {title}
+  {description}
+  {post}>
   <main class="reading">
     <Presenter />
     <article>
-      <time>{date}</time>
+      <a
+        class="back"
+        href="/blog/">
+        <ArrowLeft size={16} /> 기술 블로그
+      </a>
       <h1>{title}</h1>
-      <Content components={{ table: PostTable }} />
-      <a href="/blog/">← 글 목록</a>
-      {import.meta.env.PUBLIC_UTTERANC_REPO && (
-        <script
-          is:inline
-          async
-          crossorigin="anonymous"
-          src="https://utteranc.es/client.js"
-          repo={import.meta.env.PUBLIC_UTTERANC_REPO}
-          theme={import.meta.env.PUBLIC_UTTERANC_THEME || "preferred-color-scheme"}
-          label={import.meta.env.PUBLIC_UTTERANC_LABEL || undefined}
-          issue-term={import.meta.env.PUBLIC_UTTERANC_ISSUE_TERM || "pathname"}></script>
+      <div class="author">
+        <a
+          href="/#career"
+          rel="author">
+          {author.name}
+        </a>
+        <time datetime={date}>{date} 발행</time>
+        {updated !== date && <time datetime={updated}>{updated} 수정</time>}
+      </div>
+      <section
+        class="abstract"
+        aria-label="핵심 요약">
+        <strong>핵심 요약</strong>
+        <p>{description}</p>
+      </section>
+      {headings.length > 0 && (
+        <details class="toc">
+          <summary>이 글의 목차</summary>
+          <ul>
+            {headings.map(({ slug, text }) => (
+              <li>
+                <a href={`#${slug}`}>{text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
+      <Content components={{ table: PostTable }} />
+      <div class="byline">
+        <img
+          src="/bear.svg"
+          alt=""
+          width="42"
+          height="39"
+        />
+        <div>
+          <a href="/#philosophy">
+            {author.name} <ArrowUpRight size={15} />
+          </a>
+          <br />
+          {author.jobTitle}
+        </div>
+      </div>
+      {related.length > 0 && (
+        <section
+          class="related"
+          aria-label="관련 글">
+          <strong>관련 글</strong>
+          {related.map(({ title, url }) => (
+            <a href={url}>
+              {title}
+              <ArrowUpRight size={17} />
+            </a>
+          ))}
+        </section>
+      )}
+      <a href="/blog/">← 글 목록</a>
+      {import.meta.env.PUBLIC_UTTERANC_REPO && <Comments />}
     </article>
   </main>
 </Layout>
+
+<style>
+  article {
+    --link: #076971;
+  }
+  :global([data-night="true"]) article {
+    --link: var(--accent);
+  }
+  article :global(a) {
+    color: var(--link);
+  }
+  article :global(a:hover) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  article :global(h2) {
+    scroll-margin-top: 24px;
+  }
+  .back,
+  .author,
+  .byline,
+  .related a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .back,
+  .author,
+  .byline {
+    font-size: 0.9rem;
+  }
+  .back,
+  .author a,
+  .byline a {
+    font-weight: 700;
+    width: fit-content;
+  }
+  h1 {
+    margin: 18px 0 14px;
+  }
+  .author {
+    flex-wrap: wrap;
+    column-gap: 18px;
+    row-gap: 0;
+  }
+  .abstract {
+    margin: 28px 0 0;
+    padding: 3px 0 3px 20px;
+    border-left: 3px solid var(--link);
+    word-break: keep-all;
+  }
+  .abstract strong {
+    color: var(--link);
+    font-size: 0.9rem;
+  }
+  .abstract p {
+    margin: 4px 0 0;
+    line-height: 1.8;
+  }
+  .toc {
+    margin: 24px 0 32px;
+    padding: 14px 0;
+    border: solid var(--line);
+    border-width: 1px 0;
+  }
+  .toc summary {
+    font-weight: 700;
+    justify-content: space-between;
+  }
+  .toc summary::after {
+    content: "+";
+    font-size: 1.2rem;
+  }
+  .toc[open] summary::after {
+    content: "−";
+  }
+  .toc ul {
+    margin: 12px 0 2px;
+    padding-left: 20px;
+  }
+  .byline {
+    gap: 14px;
+    padding: 26px 0;
+    margin: 48px 0 24px;
+    border: solid var(--line);
+    border-width: 1px 0;
+  }
+  .byline a {
+    font-size: 1.05rem;
+  }
+  .related {
+    margin-bottom: 28px;
+  }
+  .related a {
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    word-break: keep-all;
+  }
+  .related :global(svg) {
+    flex-shrink: 0;
+  }
+</style>
