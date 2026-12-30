@@ -1,5 +1,5 @@
 // Paint the static layers once per resize or change of light.
-export function landscape(c, w, h, night, mobile) {
+export function landscape(c, w, h, night, mobile, swimming) {
   let seed = 783
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const horizon = h * (mobile ? 0.61 : 0.59)
@@ -125,6 +125,7 @@ export function landscape(c, w, h, night, mobile) {
     [0.48, 0.065, 0.065],
     [0.1, 0.165, 0.24],
   ]) {
+    if (swimming && y > 0.055) continue
     c.save()
     c.translate(x * w, horizon + y * h)
     c.scale(l * w, l * w)
@@ -136,6 +137,13 @@ export function landscape(c, w, h, night, mobile) {
   c.save()
   c.scale(w, h)
   const floor = night ? "#5c84a6" : "#eef8fb"
+  if (swimming) {
+    poly(shade, 0, 0.863, 0.37, 0.89, 0.63, 0.837, 1, 0.85, 1, 1, 0, 1)
+    poly(floor, 0, 0.877, 0.37, 0.902, 0.63, 0.852, 1, 0.861, 1, 1, 0, 1)
+    poly(ice, 0, 0.877, 0.37, 0.902, 0.19, 1, 0, 1)
+    c.restore()
+    return
+  }
   poly(shade, 0, 0.87, 0.32, 0.76, 0.34, 0.72, 0.57, 0.68, 0.87, 0.665, 1, 0.674, 1, 1, 0, 1)
   poly(floor, 0, 0.835, 0.35, 0.755, 0.33, 0.709, 0.54, 0.658, 0.87, 0.648, 1, 0.66, 1, 1, 0, 1)
   poly(snow, 0.33, 0.709, 0.54, 0.658, 0.87, 0.648, 0.7, 0.695, 0.35, 0.755)

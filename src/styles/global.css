@@ -491,6 +491,11 @@ article h2 {
     margin-bottom: 8px;
   }
 }
+@media (max-width: 390px) {
+  footer div > svg {
+    display: none;
+  }
+}
 @media (max-width: 370px) {
   nav a:first-child {
     display: none;

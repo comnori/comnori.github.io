@@ -15,33 +15,31 @@ npm run dev
 
 ## GitHub Pages 배포
 
-[배포 워크플로](.github/workflows/pages.yml)는 Node.js 24에서 `npm ci`, `npm run build`, `npm run check:pages`를 순서대로 실행합니다. [사이트](https://comnori.github.io/)는 계정 루트에서 제공하므로 경로에 저장소 이름을 덧붙이지 않습니다.
+`main`에 푸시하면 [Deploy Astro to Pages](https://github.com/comnori/comnori.github.io/actions/workflows/pages.yml)가 [홈페이지](https://comnori.github.io/)를 자동 배포합니다. [워크플로](.github/workflows/pages.yml)는 Node.js 24에서 `npm ci`, `npm test`, `npm run build`, `npm run check:pages`를 실행하고 모두 성공한 경우에만 `dist/`를 게시합니다.
 
-| 실행 조건 | 처리 |
-| --- | --- |
-| `main` 대상 PR 또는 다른 브랜치에서 수동 실행 | 빌드와 검증만 수행 |
-| `main` 푸시 또는 수동 실행, Pages 원본이 브랜치인 경우 | 빌드와 검증 후 배포 생략 |
-| `main` 푸시 또는 수동 실행, Pages 원본이 GitHub Actions인 경우 | 검증을 통과한 `dist/`를 배포 |
+- `main` 대상 PR은 테스트와 빌드, 파일 검증까지만 진행합니다.
+- 같은 버전을 다시 배포하려면 **Run workflow**에서 `main`을 선택합니다. 이전 버전으로 복구하려면 문제를 일으킨 변경을 취소하는 커밋을 `main`에 푸시합니다.
+- `github-pages` 환경에서 `main` 배포를 허용해야 합니다. GitHub가 발급하는 토큰을 사용하며 `pages: write`와 `id-token: write` 권한은 배포 작업에만 부여합니다.
+- 기존 `gh-pages` 브랜치가 Pages 원본으로 남아 있는 경우 이 브랜치에 직접 푸시하면 최신 배포를 덮어쓸 수 있습니다. [Pages 설정](https://github.com/comnori/comnori.github.io/settings/pages)에서 원본을 **GitHub Actions**로 지정해도 같은 워크플로를 사용할 수 있습니다.
 
-### 첫 전환
+## 백곰의 하루
 
-1. 기존 `gh-pages` 브랜치는 유지합니다. Astro 소스, `package-lock.json`, 검증 스크립트, 워크플로 교체를 함께 `main`에 반영하고 **Deploy Astro to Pages → build** 성공을 확인합니다.
-2. [Settings → Pages](https://github.com/comnori/comnori.github.io/settings/pages)에서 **Build and deployment → Source**를 **GitHub Actions**로 변경합니다. 기존 워크플로를 사용하므로 새 템플릿을 만들 필요가 없습니다.
-3. [Actions → Deploy Astro to Pages](https://github.com/comnori/comnori.github.io/actions/workflows/pages.yml)에서 **Run workflow**를 선택하고 `main`으로 실행합니다. 원본 설정만 변경하면 이전 빌드는 배포되지 않습니다.
-4. **deploy**가 성공하면 사이트에서 홈, `/#career`, `/blog/`, 개별 글과 존재하지 않는 경로의 404 화면을 확인합니다.
+`src/schedule.js`가 방문자 기기의 시간대와 관계없이 서울 시각으로 행동을 정합니다. 페이지를 계속 열어 두어도 시간이 되면 장면이 바뀝니다.
 
-배포에는 GitHub가 제공하는 토큰을 사용합니다. `github-pages` 환경에서 `main` 배포를 허용해야 합니다. `pages: write`와 `id-token: write` 권한은 배포 작업에만 부여합니다.
+| 서울 시각 | 월~금 (공휴일 제외) | 토·일 및 대한민국 공휴일 |
+| --- | --- | --- |
+| 06:00–10:00 | 산책과 얼음낚시 | 공놀이 |
+| 10:00–18:00 | 이글루로 헤엄쳐 출근한 뒤 안경을 쓰고 노트북 작업, 커피, 독서, 생각 | 공놀이 |
+| 18:00–22:00 | 산책과 얼음낚시 | 공놀이 |
+| 22:00–다음 날 06:00 | 수면 | 수면 |
 
-기존 `gh-pages`의 `/my-work/`, `/blognull/`, `/blog/hello-world/`, `/blog/post-1/`, `/blog/post-2/`는 새 사이트에 대응하는 페이지가 없습니다. 해당 주소를 유지해야 한다면 전환 전에 연결할 페이지를 정합니다.
+근무 시간에 접속하거나 오전 10시가 되면 출근 장면을 한 번 재생합니다. 동작 줄이기가 켜져 있으면 정지 상태로 시작하며 출근 동작은 생략합니다. 상단의 낮·밤 설정은 배경 조명만 바꿉니다.
 
-### 복구
-
-첫 전환을 되돌리려면 진행 중인 배포가 끝난 뒤 **Settings → Pages → Source**를 **Deploy from a branch**로 변경하고 `gh-pages`와 `/ (root)`를 선택해 저장합니다. 이전 브랜치의 게시가 완료되면 사이트를 확인합니다. 전환 이후 Astro 변경만 되돌릴 때는 문제가 된 변경을 취소하는 커밋을 `main`에 반영합니다.
+공휴일은 빌드에 포함된 [대한민국 공휴일 데이터](https://github.com/hyunbinseo/holidays-kr)를 사용합니다. 자료가 없는 미래 연도에는 양력·음력 정기 공휴일과 대체공휴일을 계산합니다. 선거일, 임시공휴일, 법령 변경을 반영할 때는 `npm update @hyunbinseo/holidays-kr`로 최신 자료를 받아 `npm test`로 확인하고 잠금 파일을 함께 커밋합니다.
 
 ## 콘텐츠와 동작
 
 - 홈 소개와 연락처는 `src/pages/index.astro`에 있습니다.
 - `src/posts/`에 MDX 파일을 추가합니다. 첫머리에 title, date(YYYY-MM-DD), slug(/로 시작하는 한 개의 경로 조각)를 지정하면 /blog 아래에 글이 생성됩니다.
-- `src/scene.js`는 백곰의 행동과 시간을, `src/bear.js`는 입체 모델을, `src/landscape.js`는 배경을 담당합니다.
-- 서울 시간 22시부터 다음 날 6시까지 백곰이 잡니다. 상단 메뉴에서 낮이나 밤으로 고정할 수 있습니다. 기기의 동작 줄이기 설정이 켜져 있으면 정지 상태로 시작합니다.
+- `src/scene.js`는 장면 전환과 야외 활동을, `src/igloo.js`는 출근과 실내 활동을 담당합니다. 입체 모델과 배경은 각각 `src/bear.js`, `src/landscape.js`에 있습니다.
 - GitHub 저장소 변수 GOOGLE_ANALYTICS_ACCOUNT와 UTTERANC_REPO가 있을 때 해당 서비스가 켜집니다. UTTERANC_THEME, UTTERANC_LABEL, UTTERANC_ISSUE_TERM도 선택적으로 사용합니다. 이 값은 공개 페이지에 포함됩니다.

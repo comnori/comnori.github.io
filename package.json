@@ -11,12 +11,14 @@
     "start": "astro dev",
     "build": "astro build",
     "check:pages": "node scripts/check-pages.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.6",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
+    "@hyunbinseo/holidays-kr": "^5.2027.3",
     "@lucide/astro": "^1.96.0",
     "astro": "^6.4.8"
   }

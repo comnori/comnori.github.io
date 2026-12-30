@@ -1,5 +1,8 @@
 import { landscape } from "./landscape"
 import { bear } from "./bear"
+import { commute, arrival, study, work } from "./igloo"
+import { schedule } from "./schedule"
+import { oval, smooth } from "./drawing"
 
 const canvas = document.querySelector("canvas"),
   c = canvas.getContext("2d")
@@ -7,18 +10,15 @@ const backdrop = document.createElement("canvas")
 const pause = document.querySelector("#pause"),
   activity = document.querySelector("#activity")
 const clock = document.querySelector("time")
-const seoul = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" })
-function tick() {
-  clock.textContent = seoul.format(new Date())
-}
-tick()
-setInterval(tick, 10000)
 let paused = matchMedia("(prefers-reduced-motion: reduce)").matches
 let w,
   h,
   scale,
   mobile,
   night,
+  scene,
+  swimming,
+  exterior,
   elapsed = 0,
   last = 0
 function controls() {
@@ -41,21 +41,17 @@ function resize() {
   night = document.documentElement.dataset.night === "true"
   const bg = backdrop.getContext("2d")
   bg.scale(dpr, dpr)
-  landscape(bg, w, h, night, mobile)
+  swimming = scene === "work" && elapsed < arrival
+  landscape(bg, w, h, night, mobile, swimming)
+  if (scene === "work" && !swimming) {
+    scale = Math.min(w * (mobile ? 0.184 : 0.094), h * (mobile ? 0.106 : 0.134))
+    position(bg)
+    study(bg)
+  }
   c.setTransform(dpr, 0, 0, dpr, 0, 0)
   draw()
 }
 const { sin, cos, PI } = Math
-function smooth(t, start, end) {
-  const v = Math.min(1, Math.max(0, (t - start) / (end - start)))
-  return v * v * (3 - 2 * v)
-}
-function oval(x, y, rx, ry, color) {
-  c.beginPath()
-  c.ellipse(x, y, rx, ry, 0, 0, PI * 2)
-  c.fillStyle = color
-  c.fill()
-}
 function fish(x, y, angle, size) {
   c.save()
   c.translate(x, y)
@@ -67,29 +63,108 @@ function fish(x, y, angle, size) {
   c.lineTo(-0.4, -0.13)
   c.lineTo(-0.37, 0.12)
   c.fill()
-  oval(0, 0, 0.26, 0.105, "#ec885d")
-  oval(0, 0.035, 0.22, 0.072, "#ffe8b7")
-  oval(0.16, -0.02, 0.024, 0.024, "#1e3341")
+  oval(c, 0, 0, 0.26, 0.105, "#ec885d")
+  oval(c, 0, 0.035, 0.22, 0.072, "#ffe8b7")
+  oval(c, 0.16, -0.02, 0.024, 0.024, "#1e3341")
   c.restore()
+}
+function tick() {
+  const next = schedule(new Date())
+  clock.textContent = next.time
+  if (next.scene !== scene) {
+    exterior = null
+    scene = next.scene
+    elapsed = scene === "work" && paused ? arrival + 1 : 0
+    resize()
+  }
+}
+function position(ctx) {
+  ctx.translate(w * (mobile ? 0.5 : 0.734), h * (mobile ? 0.807 : 0.77))
+  ctx.scale(scale, scale)
 }
 function draw() {
   c.drawImage(backdrop, 0, 0, w, h)
+  c.save()
+  let label
+  if (swimming) {
+    label = commute(c, elapsed, w, h, mobile)
+  } else if (scene === "work") {
+    position(c)
+    label = work(c, scale, elapsed - arrival)
+  } else if (scene === "play") {
+    position(c)
+    play()
+    label = "공놀이 중"
+  } else {
+    label = outdoor(scene === "sleep")
+  }
+  c.restore()
+  if (exterior) {
+    c.globalAlpha = 1 - smooth(elapsed, arrival, arrival + 0.55)
+    c.drawImage(exterior, 0, 0, w, h)
+    if (c.globalAlpha === 0) exterior = null
+    c.globalAlpha = 1
+  }
+  if (activity.textContent !== label) activity.textContent = label
+}
+
+function play() {
+  const t = elapsed
+  const flight = (t / 1.4) % 1
+  const height = 4 * flight * (1 - flight)
+  const run = (2 * PI * t) / 8.4
+  const dx = 0.28 + 0.42 * cos(run)
+  const hop = 0.14 * Math.max(0, sin(PI * flight * 2))
+  c.scale(0.9, 0.9)
+  c.translate(dx, 0)
+  oval(c, 0.18, 0, 1.81, 0.21, "#497ca443")
+  c.translate(0, -hop)
+  const {
+    nose: [x, y],
+  } = bear(c, 0.9 * scale, {
+    angle: 0.64 + 0.12 * cos(run),
+    phase: run * 4,
+    stride: Math.abs(sin(run)) * 0.74,
+    bow: 0.16 - 0.34 * height,
+    breath: 0.012 * sin(t * 3),
+  })
+  const bx = x + height * 0.27 * cos((PI * t) / 1.4)
+  oval(c, bx, 0.13 + hop, 0.32 - height * 0.09, 0.079, "#4383a936")
+  c.translate(bx, y - 0.36 - 0.74 * height)
+  c.rotate(t * 1.7)
+  const r = 0.365
+  for (let i = 0; i < 8; i++) {
+    c.beginPath()
+    c.moveTo(0.105, -0.122)
+    c.arc(0, 0, r, (i * PI) / 4, ((i + 1) * PI) / 4 + 0.01)
+    c.fillStyle = ["#f05e3e", "#fff6d9", "#109da6", "#ffbd43"][i % 4]
+    c.fill()
+  }
+  oval(c, 0.105, -0.122, 0.064, 0.064, "#fffbe5")
+  c.rotate(-t * 1.7)
+  const gloss = c.createRadialGradient(-0.14, -0.15, 0.04, 0, 0, 0.37)
+  gloss.addColorStop(0, "#ffffffad")
+  gloss.addColorStop(0.53, "#ffffff00")
+  gloss.addColorStop(1, "#1e365d5c")
+  oval(c, 0, 0, r, r, gloss)
+}
+function outdoor(sleeping) {
   const t = elapsed % 28
   const walk = smooth(t, 0, 5) - smooth(t, 15, 21)
   const turn = smooth(t, 13, 15) - smooth(t, 21, 23)
   const distance = mobile ? 0.74 : 1.12
-  const dx = night ? 0 : (0.46 - walk) * distance
-  const angle = night ? 0.52 : 0.74 + turn * (PI - 1.48) + 0.075 * sin(elapsed * 1.4)
-  const stride = night ? 0 : Math.max(sin(PI * smooth(t, 0, 5)), sin(PI * smooth(t, 15, 21)), sin(PI * turn) * 0.6)
+  const dx = sleeping ? 0 : (0.46 - walk) * distance
+  const angle = sleeping ? 0.52 : 0.74 + turn * (PI - 1.48) + 0.075 * sin(elapsed * 1.4)
+  const stride = sleeping ? 0 : Math.max(sin(PI * smooth(t, 0, 5)), sin(PI * smooth(t, 15, 21)), sin(PI * turn) * 0.6)
   const phase = (smooth(t, 0, 5) + smooth(t, 15, 21)) * PI * 3 + turn * PI * 2
-  const swipe = night ? 0 : smooth(t, 5, 5.84) - smooth(t, 5.84, 6.08)
-  const reach = night ? 0 : smooth(t, 5, 5.84) - smooth(t, 6.13, 6.7)
-  const bow = night
+  const swipe = sleeping ? 0 : smooth(t, 5, 5.84) - smooth(t, 5.84, 6.08)
+  const reach = sleeping ? 0 : smooth(t, 5, 5.84) - smooth(t, 6.13, 6.7)
+  const bow = sleeping
     ? 0
     : 0.35 * (smooth(t, 5.8, 6.15) - smooth(t, 6.2, 6.8)) +
       0.8 * (smooth(t, 7, 8.3) - smooth(t, 8.5, 9.6)) +
       0.12 * sin(t * 10) * (smooth(t, 9.5, 10) - smooth(t, 11.4, 12))
-  const label = night
+  const label = sleeping
     ? "자는 중"
     : t < 5
       ? "산책 중"
@@ -102,25 +177,23 @@ function draw() {
             : t < 23
               ? "산책 중"
               : "쉬는 중"
-  if (activity.textContent !== label) activity.textContent = label
-  c.save()
   c.translate(w * (mobile ? 0.52 : 0.725), h * (mobile ? 0.813 : 0.77))
   c.scale(scale, scale)
   c.save()
   c.translate(dx, 0)
   c.transform(1, -0.07, -0.9, 1, 0.39, -0.025)
-  oval(0, 0, 1.95, 0.19, night ? "#1935517a" : "#77adc365")
+  oval(c, 0, 0, 1.95, 0.19, night ? "#1935517a" : "#77adc365")
   c.restore()
-  oval(dx, 0.025, 1.19, 0.14, "#44759142")
+  oval(c, dx, 0.025, 1.19, 0.14, "#44759142")
   const hole = -0.54 * distance - 1.16
-  if (!night && t > 6.02 && t < 21) {
+  if (!sleeping && t > 6.02 && t < 21) {
     const open = smooth(t, 6.02, 6.3) - smooth(t, 18, 21)
     c.save()
     c.translate(hole, 0.17)
     c.scale(open, open)
-    oval(0, 0, 0.57, 0.174, "#aad3e3")
-    oval(0, 0.024, 0.5, 0.134, "#1b678b")
-    oval(0, 0.065, 0.455, 0.089, "#3594ad")
+    oval(c, 0, 0, 0.57, 0.174, "#aad3e3")
+    oval(c, 0, 0.024, 0.5, 0.134, "#1b678b")
+    oval(c, 0, 0.065, 0.455, 0.089, "#3594ad")
     const jump = Math.min(1, (t - 6.02) * 1.5)
     for (let i = 0; i < 12; i++) {
       const x = cos(i * 2.4) * (0.47 + jump * 0.29),
@@ -132,19 +205,21 @@ function draw() {
   }
   c.translate(dx, 0)
   if (night) c.filter = "brightness(.87) saturate(.8)"
-  const [x, y] = bear(c, scale, {
+  const {
+    mouth: [x, y],
+  } = bear(c, scale, {
     angle,
     phase,
     stride,
-    asleep: night,
+    asleep: sleeping,
     bow,
     swipe,
     reach,
     breath: 0.019 * sin(elapsed * 2),
   })
   c.filter = "none"
-  if (night) {
-    c.fillStyle = "#e8f9ff"
+  if (sleeping) {
+    c.fillStyle = night ? "#e8f9ff" : "#22516e"
     for (let i = 0; i < 3; i++) {
       const v = (elapsed * 0.28 + i / 3) % 1
       c.globalAlpha = sin(PI * v)
@@ -160,7 +235,7 @@ function draw() {
       1 - smooth(t, 10, 11.7),
     )
   }
-  c.restore()
+  return label
 }
 let inView = true
 new IntersectionObserver(([entry]) => {
@@ -171,7 +246,12 @@ function frame(now) {
   if (now - last >= 1000 / 30) {
     if (!paused && inView) {
       elapsed += Math.min(0.08, (now - last) / 1000)
-      draw()
+      if (swimming && elapsed >= arrival) {
+        // Crossfade once, then release the exterior frame.
+        exterior = canvas.cloneNode()
+        exterior.getContext("2d").drawImage(canvas, 0, 0)
+        resize()
+      } else draw()
     }
     last = now
   }
@@ -181,5 +261,7 @@ new ResizeObserver(resize).observe(canvas)
 new MutationObserver(() => {
   if (night !== (document.documentElement.dataset.night === "true")) resize()
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-night"] })
-resize()
+tick()
+setInterval(tick, 1000)
+document.addEventListener("visibilitychange", tick)
 requestAnimationFrame(frame)
