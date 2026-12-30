@@ -20,7 +20,7 @@ export function connectTimeline(select) {
   const slider = panel.querySelector("input")
   const hint = panel.querySelector(".seek-hint")
   const previewTime = panel.querySelector(".preview-time")
-  let day, active, preview, hovered
+  let day, active, preview, hovered, lastHour
   let playingTrip = false
 
   function describe(slot) {
@@ -45,11 +45,16 @@ export function connectTimeline(select) {
       for (const track of tracks) track.hidden = track.dataset.plan !== day
       for (const slot of slots) slot.button.setAttribute("aria-pressed", slot.day === day && slot.period === active)
       describe()
-      if (preview) root.dataset.previewHour = active.start
+    }
+
+    // The holiday evening chapter spans both sides of sunset.
+    const hour = String(Math.floor(minutes / 60))
+    if (changed || hour !== lastHour) {
+      lastHour = hour
+      if (preview) root.dataset.previewHour = hour
       else delete root.dataset.previewHour
       window.updateLight(root.dataset.mode)
     }
-
     updatePosition(minutes)
     select(active.scene, preview, progressAt(active, minutes), changed)
   }
@@ -79,7 +84,7 @@ export function connectTimeline(select) {
   const slots = Array.from(tracks).flatMap(track => {
     const day = track.dataset.plan
     return plans[day].map(period => {
-      const button = track.querySelector('[data-scene="' + period.scene + '"]')
+      const button = track.querySelector('[data-start="' + period.start + '"]')
       const slot = { day, period, button }
       button.onclick = () => show(day, period.start * 60, true, true)
       button.onpointerenter = button.onfocus = () => describe(slot)
@@ -87,7 +92,7 @@ export function connectTimeline(select) {
       return slot
     })
   })
-  for (const button of days) button.onclick = () => show(button.dataset.day, 12 * 60, true, true)
+  for (const button of days) button.onclick = () => show(button.dataset.day, slider.valueAsNumber, true, true)
 
   slider.onpointerdown = () => {
     playingTrip = false

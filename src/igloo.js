@@ -262,10 +262,7 @@ export function work(c, unit, elapsed) {
     tilt: 0.12 + 0.062 * read - 0.27 * sip - 0.34 * think + 0.023 * sin(t * 3) + 0.019 * typing * sin(t * 6),
   }
   const { mouth } = bear(c, unit, { angle: 1.4, seated: pose, breath: 0.018 * sin(t * 2) })
-  box(c, -1.83, 0.04, 3.66, 0.32, 0.034, "#97583f")
-  box(c, -1.93, -0.052, 3.86, 0.235, 0.038, "#713f32")
-  poly(c, "#e7a66c", -1.78, -0.12, 1.78, -0.12, 1.94, 0.072, -1.94, 0.072)
-  box(c, -1.93, 0.066, 3.86, 0.082, 0.02, "#bf7048")
+  table(c)
   laptop(c, 1 - closed)
   if (read) book(c, read, t)
   coffee(c, mix(0.997, mouth[0] + 0.098, sip), mix(-0.39, mouth[1] + 0.025, sip), sip, t)
@@ -280,4 +277,67 @@ export function work(c, unit, elapsed) {
     c.restore()
   }
   return sip ? "커피 마시는 중" : read ? "독서 중" : think ? "생각 중" : "노트북 작업 중"
+}
+
+function table(c) {
+  box(c, -1.83, 0.04, 3.66, 0.32, 0.034, "#97583f")
+  box(c, -1.93, -0.052, 3.86, 0.235, 0.038, "#713f32")
+  poly(c, "#e7a66c", -1.78, -0.12, 1.78, -0.12, 1.94, 0.072, -1.94, 0.072)
+  box(c, -1.93, 0.066, 3.86, 0.082, 0.02, "#bf7048")
+}
+
+// Toasted bread with a cut face showing the lettuce and marbled salmon.
+function sandwich(c, x, y, size, bite = 0) {
+  c.save()
+  c.translate(x, y)
+  c.scale(size, size)
+  if (bite) {
+    c.beginPath()
+    c.rect(-0.65, -0.4, 1.3, 0.7)
+    c.moveTo(0.21 * bite, -0.32)
+    c.ellipse(0, -0.32, 0.21 * bite, 0.18 * bite, 0, 0, 2 * PI)
+    c.clip("evenodd")
+  }
+  box(c, -0.53, 0.095, 1.06, 0.115, 0.054, "#ad5721")
+  box(c, -0.51, 0.078, 1.02, 0.092, 0.046, "#ffd98e")
+  box(c, -0.55, -0.06, 1.1, 0.15, 0.046, "#d64a2f")
+  for (let i = 0; i < 5; i++) {
+    const dx = -0.544 + 0.21 * i
+    box(c, dx, -0.065, 0.24, 0.126, 0.038, "#ff805a")
+    poly(c, "#ffe0b9", dx + 0.035, 0.061, dx + 0.11, -0.062, dx + 0.16, -0.062, dx + 0.064, 0.061)
+  }
+  for (let i = 0; i < 8; i++)
+    oval(c, i * 0.139 - 0.485, -0.072, 0.104, 0.055 + 0.022 * cos(i * 3), i % 2 ? "#6fac3e" : "#99ca53")
+  box(c, -0.534, -0.244, 1.068, 0.14, 0.06, "#c06b2c")
+  box(c, -0.526, -0.284, 1.052, 0.132, 0.064, "#ffb64f")
+  oval(c, 0, -0.266, 0.48, 0.062, "#ffcf78")
+  for (let i = 0; i < 7; i++) oval(c, i * 0.122 - 0.36, -0.262 + 0.029 * sin(i * 2), 0.023, 0.011, "#fff9c8")
+  c.restore()
+}
+
+export function lunch(c, unit, elapsed) {
+  const t = elapsed % 8
+  const lift = smooth(t, 0.9, 2.2) - smooth(t, 3.04, 4.1)
+  const bite = smooth(t, 2.4, 2.92) - smooth(t, 6.6, 7.2)
+  const chew = smooth(t, 2.47, 2.83) - smooth(t, 5.46, 6)
+  const size = 1 - 0.27 * bite
+  const pose = {
+    tilt: 0.21 - 0.12 * lift + 0.045 * chew * sin(t * 12),
+    turn: 0.042 * sin(t * 2),
+    hold: { height: 0.73 + 0.54 * lift, width: 0.52 * size },
+  }
+  const { mouth } = bear(c, unit, { angle: PI / 2, seated: pose, breath: 0.015 * sin(3 * t) })
+  table(c)
+  oval(c, -0.19, 0.025, 0.875, 0.103, "#884831")
+  oval(c, -0.19, -0.012, 0.87, 0.112, "#83bcca")
+  oval(c, -0.19, -0.046, 0.87, 0.112, "#f7ffff")
+  sandwich(c, -0.57, -0.17, 0.62)
+  coffee(c, 1.24, -0.435, 0, t)
+  sandwich(c, lift * mouth[0], mix(-0.52, mouth[1] + 0.187, lift), size, bite)
+  if (chew) {
+    for (let i = 0; i < 3; i++) {
+      const fall = smooth(t, 2.65 + i * 0.12, 3.14 + i * 0.12)
+      oval(c, 0.17 + 0.117 * i, -1.03 + 0.985 * fall * fall, 0.034 * chew, 0.021 * chew, "#e9a555")
+    }
+  }
 }

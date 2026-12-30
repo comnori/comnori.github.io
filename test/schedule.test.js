@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { plans, periodAt, progressAt } from "../src/day-plan.js"
+import { activityAt, plans, periodAt, progressAt } from "../src/day-plan.js"
 import { schedule } from "../src/schedule.js"
 
 const at = (date, time) => schedule(new Date(date + "T" + time + ":00+09:00")).scene
@@ -14,18 +14,30 @@ test("Seoul time, including the date change from UTC", () => {
     scene: "sleep",
   })
 })
-test("weekdays have separate commutes and start directly at the desk at 10:00", () => {
-  const day = "2026-12-30"
-  for (const [time, expected] of Object.entries({
-    "08:00": "toWork",
-    "09:59": "toWork",
-    "10:00": "work",
-    "17:59": "work",
-    "18:00": "toIsland",
-    "19:59": "toIsland",
-  })) {
-    assert.equal(at(day, time), expected, time)
+function checkDay(date, expected) {
+  let start = 0
+  for (const [end, scene] of expected) {
+    const midnight = Date.parse(date + "T00:00:00+09:00")
+    for (const seconds of [start * 3600, end * 3600 - 1]) {
+      const result = schedule(new Date(midnight + seconds * 1000))
+      assert.equal(result.scene, scene, date + " " + result.time)
+    }
+    start = end
   }
+  assert.equal(start, 24)
+}
+
+test("weekday meal breaks, commutes, work and desk time at both ends of every chapter", () => {
+  checkDay("2026-12-30", [
+    [8, "sleep"],
+    [10, "toWork"],
+    [12, "work"],
+    [13, "lunch"],
+    [18, "work"],
+    [20, "toIsland"],
+    [21, "fishing"],
+    [24, "desk"],
+  ])
 })
 test("weekends, lunar holidays, observed days, elections and temporary holidays", () => {
   for (const date of [
@@ -42,17 +54,38 @@ test("weekends, lunar holidays, observed days, elections and temporary holidays"
     "2027-02-09",
     "2027-12-27",
   ]) {
-    for (const time of ["08:00", "09:59", "10:00", "17:59", "18:00", "19:59"])
-      assert.equal(at(date, time), "play", date)
+    checkDay(date, [
+      [9, "sleep"],
+      [12, "play"],
+      [13, "fishing"],
+      [18, "desk"],
+      [19, "fishing"],
+      [24, "evening"],
+    ])
   }
 })
-test("evenings run until midnight and sleep lasts until 08:00 on all days", () => {
-  for (const date of ["2026-12-30", "2026-12-25", "2026-12-26", "2026-12-27"]) {
-    for (const time of ["20:00", "21:59", "22:00", "23:59"]) assert.equal(at(date, time), "evening", date)
-    for (const time of ["00:00", "05:59", "06:00", "07:59"]) assert.equal(at(date, time), "sleep", date)
-  }
-  assert.equal(schedule(new Date("2026-12-31T14:59:59Z")).scene, "evening")
+
+test("Seoul midnight switches from weekday desk time to holiday sleep and back", () => {
+  assert.equal(schedule(new Date("2026-12-31T14:59:59Z")).scene, "desk")
   assert.equal(schedule(new Date("2026-12-31T15:00:00Z")).scene, "sleep")
+  assert.equal(schedule(new Date("2027-01-03T14:59:59Z")).scene, "evening")
+  assert.equal(schedule(new Date("2027-01-03T15:00:00Z")).scene, "sleep")
+})
+
+test("each leisure cycle shows the right activities in order and repeats", () => {
+  for (const [scene, actions] of Object.entries({
+    play: ["ball", "run"],
+    desk: ["game", "code"],
+    evening: ["movie", "game", "code", "run"],
+  })) {
+    for (let i = 0; i < actions.length * 2; i++) {
+      assert.equal(activityAt(scene, i * 10), actions[i % actions.length])
+      assert.equal(activityAt(scene, i * 10 + 9.99), actions[i % actions.length])
+    }
+  }
+  for (const scene of ["work", "sleep", "lunch", "fishing", "toIsland", "toWork"]) {
+    assert.equal(activityAt(scene, 32), scene)
+  }
 })
 test("recurring public holidays after published calendars", () => {
   for (const date of [

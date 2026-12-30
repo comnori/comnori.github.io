@@ -5,7 +5,7 @@ const ctx = canvas.getContext("2d")
 let pixels, depth
 const tau = Math.PI * 2
 const { cos, sin } = Math
-function triangle(a, b, c, color) {
+function triangle(a, b, c, color, screen, isHead) {
   const n = canvas.width
   let [x, y, z] = a
   const dx = b[0] - x,
@@ -19,7 +19,16 @@ function triangle(a, b, c, color) {
   const nx = (dy * ez - dz * ey) / det,
     ny = (dz * ex - dx * ez) / det
   const light = Math.max(0, Math.min(1, 0.57 + (0.08 - 0.55 * nx - 0.68 * ny) / Math.hypot(nx, ny, 1)))
-  const [r, g, blue] = color || [142 + 119 * light, 164 + 87 * light, 182 + 49 * light]
+  let [r, g, blue] = color || [142 + 119 * light, 164 + 87 * light, 182 + 49 * light]
+  if (screen && !color) {
+    // Light from the monitor to the left and below the muzzle, per visible facet.
+    const incidence = Math.max(0, (0.61 - 0.76 * nx + 0.22 * ny) / Math.hypot(nx, ny, 1))
+    const amount = (0.06 + 0.62 * incidence) * (isHead ? 1 : 0.39)
+    const base = 0.96 - amount * 0.84
+    r = r * base + screen[0] * amount
+    g = g * base + screen[1] * amount
+    blue = blue * base + screen[2] * amount
+  }
   const left = Math.max(0, Math.ceil(Math.min(x, b[0], c[0]))),
     right = Math.min(n - 1, Math.max(x, b[0], c[0]))
   const top = Math.max(0, Math.ceil(Math.min(y, b[1], c[1]))),
@@ -61,6 +70,7 @@ export function bear(
     return [unit * (2.5 - x * dir + z * toward), unit * (3 - y + 0.18 * d), unit * (d + 0.18 * y)]
   }
   function mesh(rings, z = 0, vertical = false, color = null, transform = project, sides = 9) {
+    const isHead = transform === head
     let prev
     for (const [a, b, r, width, offset = z] of rings) {
       const row = Array.from({ length: sides }, (_, i) => {
@@ -72,8 +82,8 @@ export function bear(
       if (prev)
         for (let i = 0; i < sides; i++) {
           const j = (i + 1) % sides
-          triangle(prev[i], row[i], row[j], color)
-          triangle(prev[i], row[j], prev[j], color)
+          triangle(prev[i], row[i], row[j], color, seated?.screen, isHead)
+          triangle(prev[i], row[j], prev[j], color, seated?.screen, isHead)
         }
       prev = row
     }
@@ -235,7 +245,7 @@ export function bear(
   const local = ([u, v]) => [u / unit - 2.5, v / unit - 3]
   const anchor = (x, y, z) => local(head(x, y, z))
   const paw = pointingPaw && local(project(...pointingPaw))
-  if (seated && !seated.gaming) glasses(c, anchor)
+  if (seated && seated.glasses !== false) glasses(c, anchor)
   return { anchor, paw, mouth: anchor(1, -0.22, 0), nose: anchor(1.025, 0, 0) }
 }
 
@@ -255,29 +265,20 @@ function seatedBody(mesh, pose, breath) {
     true,
   )
   let pointingPaw
-  const { read = 0, reach = 0, gaming = false } = pose
+  const { read = 0, reach = 0, hold } = pose
   for (const side of [-1, 1]) {
-    // Paws pointing forward when sitting on the ice. The desk normally hides them.
-    if (gaming) {
-      mesh([
-        [-0.25, 0.19, 0, 0, side * 0.49],
-        [0.3, 0.18, 0.36, 0.32, side * 0.56],
-        [0.72, 0.16, 0.28, 0.28, side * 0.68],
-        [0.98, 0.16, 0.32, 0.28, side * 0.71],
-        [1.12, 0.16, 0.285, 0.256, side * 0.71],
-        [1.2, 0.16, 0, 0, side * 0.71],
-      ])
-    }
     const sip = side === 1 ? (pose.sip ?? 0) : 0
     const chin = side === -1 ? (pose.think ?? 0) : 0
     const point = side === -1 && pose.point
     const tap = (pose.tap ?? 0) * side
-    const lift = point ? point.lift : tap + (gaming ? 0.84 : 0.44 + read * 0.44 + sip * 1.06 + chin * 1.01)
+    const lift = point
+      ? point.lift
+      : tap + (hold ? hold.height + sip * 0.75 : 0.44 + read * 0.44 + sip * 1.06 + chin * 1.01)
     // Keep the paw on the handle as it travels from the desk to the muzzle.
     const lateral = point
       ? -point.out
-      : gaming
-        ? side * 0.72
+      : hold
+        ? side * hold.width - sip * 0.71
         : side === 1
           ? 0.71 + read * 0.11 + reach * 0.78 - sip * 0.93
           : -0.58 - read * 0.24 + chin * 0.52

@@ -553,13 +553,19 @@ article h2 {
   footer div > svg {
     display: none;
   }
+  .explore {
+    position: static;
+    transform: none;
+    padding-inline: 2px;
+  }
 }
 @media (max-width: 370px) {
   nav a:first-child {
     display: none;
   }
-  .explore {
-    padding-inline: 2px;
+  footer time {
+    padding-left: 6px;
+    margin-left: 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -1,7 +1,9 @@
 import { landscape } from "./landscape"
 import { bear } from "./bear"
-import { coast, commute, study, work } from "./igloo"
-import { gaming } from "./gaming"
+import { coast, commute, study, work, lunch } from "./igloo"
+import { atDesk, movie } from "./gaming"
+import { runTogether } from "./sheltie"
+import { activityAt } from "./day-plan"
 import { connectTimeline } from "./timeline"
 import { oval, smooth } from "./drawing"
 
@@ -15,6 +17,7 @@ let paused = matchMedia("(prefers-reduced-motion: reduce)").matches
 let w,
   h,
   scale,
+  centerX,
   mobile,
   night,
   scene,
@@ -39,8 +42,14 @@ function resize() {
   mobile = matchMedia("(max-aspect-ratio:1/1),(max-width:720px)").matches
   scale = mobile ? Math.min(w * 0.202, h * 0.13) : Math.min(w * 0.106, h * 0.16)
   // Leave room for the bouncing ball, the roof or the game above the bear.
-  const introBottom =
-    document.querySelector(".links").getBoundingClientRect().bottom - canvas.getBoundingClientRect().top
+  const links = document.querySelector(".links").getBoundingClientRect()
+  const introBottom = links.bottom - canvas.getBoundingClientRect().top
+  centerX = w * (mobile ? 0.5 : 0.734)
+  if (!mobile && ["play", "desk", "evening"].includes(scene)) {
+    // Keep the monitor and the running pair clear of the contact buttons.
+    centerX = Math.max(centerX, (links.right + w) / 2)
+    scale = Math.min(scale, (w - centerX - 12) / 2.38)
+  }
   const available = h * 0.807 - introBottom - 14
   if (mobile) scale = Math.min(scale, available / (scene === "play" ? 3.2 : 2.75))
   const dpr = Math.min(window.devicePixelRatio, 2)
@@ -52,7 +61,7 @@ function resize() {
   const swimming = scene === "toWork" || scene === "toIsland"
   landscape(bg, w, h, night, mobile, swimming, scene === "toIsland", introBottom)
   route = swimming ? coast(bg, w, h, mobile) : null
-  if (scene === "work") {
+  if (scene === "work" || scene === "lunch") {
     scale = mobile ? Math.min(w * 0.184, h * 0.106, available / 3.25) : Math.min(w * 0.094, h * 0.134)
     position(bg)
     study(bg)
@@ -97,35 +106,52 @@ function selectScene(next, preview, progress, restart) {
   resize()
 }
 function position(ctx) {
-  ctx.translate(w * (mobile ? 0.5 : 0.734), h * (mobile ? 0.807 : 0.77))
+  ctx.translate(centerX, h * (mobile ? 0.807 : 0.77))
   ctx.scale(scale, scale)
-}
-const eveningDuration = 36
-const gameStart = 23
-function isGaming(t) {
-  return scene === "evening" && t % eveningDuration >= gameStart
 }
 function draw() {
   c.drawImage(backdrop, 0, 0, w, h)
   c.save()
+  const action = activityAt(scene, elapsed)
   let label
   if (route) {
     label = commute(c, elapsed, route, scene === "toIsland", journey)
-  } else if (scene === "work") {
-    position(c)
-    label = work(c, scale, elapsed)
-  } else if (scene === "play") {
-    position(c)
-    play()
-    label = "공놀이 중"
-  } else if (isGaming(elapsed)) {
-    position(c)
-    const size = mobile ? 0.94 : 1
-    c.scale(size, size)
-    gaming(c, scale * size, (elapsed % eveningDuration) - gameStart, night)
-    label = "게임 중"
   } else {
-    label = outdoor(scene === "sleep", elapsed % eveningDuration)
+    position(c)
+    switch (action) {
+      case "work":
+        label = work(c, scale, elapsed)
+        break
+      case "lunch":
+        lunch(c, scale, elapsed)
+        label = "샌드위치 먹는 중"
+        break
+      case "ball":
+        play()
+        label = "공놀이 중"
+        break
+      case "run":
+        runTogether(c, scale, elapsed, night)
+        label = "강아지와 달리는 중"
+        break
+      case "game":
+      case "code":
+        atDesk(c, scale, elapsed, night, action === "game")
+        label = action === "game" ? "게임 중" : "코딩 중"
+        break
+      case "movie":
+        movie(c, scale, elapsed, night)
+        label = "영화 보는 중"
+        break
+      case "sleep":
+        sleep()
+        label = "자는 중"
+        break
+      case "fishing":
+        // Open on a fish in the hole, including the reduced-motion still.
+        label = fishing((elapsed + 3) % 10)
+        break
+    }
   }
   c.restore()
   if (previousFrame) {
@@ -177,91 +203,72 @@ function play() {
   gloss.addColorStop(1, "#1e365d5c")
   oval(c, 0, 0, r, r, gloss)
 }
-function outdoor(sleeping, t) {
-  const walk = smooth(t, 0, 5) - smooth(t, 15, 21)
-  const turn = smooth(t, 13, 15) - smooth(t, 21, 23)
-  const distance = mobile ? 0.74 : 1.12
-  const dx = sleeping ? 0 : (0.46 - walk) * distance
-  const angle = sleeping ? 0.52 : 0.74 + turn * (PI - 1.48) + 0.075 * sin(elapsed * 1.4)
-  const stride = sleeping ? 0 : Math.max(sin(PI * smooth(t, 0, 5)), sin(PI * smooth(t, 15, 21)), sin(PI * turn) * 0.6)
-  const phase = (smooth(t, 0, 5) + smooth(t, 15, 21)) * PI * 3 + turn * PI * 2
-  const swipe = sleeping ? 0 : smooth(t, 5, 5.84) - smooth(t, 5.84, 6.08)
-  const reach = sleeping ? 0 : smooth(t, 5, 5.84) - smooth(t, 6.13, 6.7)
-  const bow = sleeping
-    ? 0
-    : 0.35 * (smooth(t, 5.8, 6.15) - smooth(t, 6.2, 6.8)) +
-      0.8 * (smooth(t, 7, 8.3) - smooth(t, 8.5, 9.6)) +
-      0.12 * sin(t * 10) * (smooth(t, 9.5, 10) - smooth(t, 11.4, 12))
-  const label = sleeping
-    ? "자는 중"
-    : t < 5
-      ? "산책 중"
-      : t < 6.4
-        ? "얼음 깨는 중"
-        : t < 9
-          ? "낚시 중"
-          : t < 12
-            ? "식사 중"
-            : "산책 중"
-  c.translate(w * (mobile ? 0.52 : 0.725), h * (mobile ? 0.813 : 0.77))
-  c.scale(scale, scale)
-  c.save()
-  c.translate(dx, 0)
-  c.transform(1, -0.07, -0.9, 1, 0.39, -0.025)
-  oval(c, 0, 0, 1.95, 0.19, night ? "#1935517a" : "#77adc365")
-  c.restore()
-  oval(c, dx, 0.025, 1.19, 0.14, "#44759142")
-  const hole = -0.54 * distance - 1.16
-  if (!sleeping && t > 6.02 && t < 21) {
-    const open = smooth(t, 6.02, 6.3) - smooth(t, 18, 21)
+function iceBear(pose) {
+  oval(c, 0, 0.025, 1.39, 0.16, night ? "#19355185" : "#5487a74d")
+  if (night) c.filter = "brightness(.87) saturate(.8)"
+  const model = bear(c, scale, { ...pose, breath: 0.019 * sin(elapsed * 2) })
+  c.filter = "none"
+  return model
+}
+
+function sleep() {
+  iceBear({ angle: 0.52, asleep: true })
+  c.fillStyle = night ? "#e8f9ff" : "#22516e"
+  for (let i = 0; i < 3; i++) {
+    const v = (elapsed * 0.28 + i / 3) % 1
+    c.globalAlpha = sin(PI * v)
+    c.font = "bold " + (0.12 + v * 0.14) + "px sans-serif"
+    c.fillText("Z", -1.52 + 0.14 * sin(v * 6), -0.69 - v * 0.86)
+  }
+}
+
+function fishing(t) {
+  c.translate(0.27, 0)
+  const hole = -1.42
+  const open = smooth(t, 0.96, 1.32) - smooth(t, 9, 10)
+  if (open > 0) {
     c.save()
-    c.translate(hole, 0.17)
+    c.translate(hole, 0.16)
     c.scale(open, open)
-    oval(c, 0, 0, 0.57, 0.174, "#aad3e3")
-    oval(c, 0, 0.024, 0.5, 0.134, "#1b678b")
-    oval(c, 0, 0.065, 0.455, 0.089, "#3594ad")
-    const jump = Math.min(1, (t - 6.02) * 1.5)
+    oval(c, 0, 0, 0.65, 0.203, "#aad3e3")
+    oval(c, 0, 0.024, 0.56, 0.154, "#1b678b")
+    oval(c, 0, 0.065, 0.5, 0.089, "#3594ad")
+    const jump = smooth(t, 0.96, 1.75)
+    const splash = smooth(t, 4.1, 4.92)
     for (let i = 0; i < 12; i++) {
-      const x = cos(i * 2.4) * (0.47 + jump * 0.29),
-        y = sin(i * 2.4) * 0.14 - jump * (1 - jump) * (1 + (i % 3))
-      c.fillStyle = i % 2 ? "#fff" : "#bde7f8"
-      c.fillRect(x, y, 0.068, 0.056)
+      const x = cos(i * 2.4) * 0.51
+      const a = 1 + (i % 3) * 0.62
+      if (jump < 1) {
+        c.fillStyle = i % 2 ? "#fff" : "#bde7f8"
+        c.fillRect(x * (1 + jump * 0.3), -jump * (1 - jump) * a, 0.062, 0.05)
+      }
+      if (splash > 0 && splash < 1) oval(c, x * splash, -splash * (1 - splash) * a, 0.027, 0.055, "#8fd9f5")
     }
+    if (t > 1.6 && t < 4.1) fish(0.17 * sin(3 * t), 0.022, 0.09 * sin(8 * t), 0.67 * smooth(t, 1.6, 2.65))
     c.restore()
   }
-  c.translate(dx, 0)
-  if (night) c.filter = "brightness(.87) saturate(.8)"
+  const chew = smooth(t, 5.32, 5.68) - smooth(t, 7.5, 8.2)
   const {
     mouth: [x, y],
-  } = bear(c, scale, {
-    angle,
-    phase,
-    stride,
-    asleep: sleeping,
-    bow,
-    swipe,
-    reach,
-    breath: 0.019 * sin(elapsed * 2),
+  } = iceBear({
+    angle: 0.77 + 0.055 * sin((t * PI) / 5),
+    swipe: smooth(t, 0, 0.8) - smooth(t, 0.8, 1.03),
+    reach: smooth(t, 0, 0.8) - smooth(t, 1.16, 1.83),
+    bow:
+      0.36 * (smooth(t, 0.76, 1.1) - smooth(t, 1.2, 1.8)) +
+      0.83 * (smooth(t, 2.5, 4.1) - smooth(t, 4.36, 5.62)) +
+      (0.12 * sin(t * 10) - 0.07) * chew,
   })
-  c.filter = "none"
-  if (sleeping) {
-    c.fillStyle = night ? "#e8f9ff" : "#22516e"
-    for (let i = 0; i < 3; i++) {
-      const v = (elapsed * 0.28 + i / 3) % 1
-      c.globalAlpha = sin(PI * v)
-      c.font = "bold " + (0.12 + v * 0.14) + "px sans-serif"
-      c.fillText("Z", -1.52 + 0.14 * sin(v * 6), -0.69 - v * 0.86)
-    }
-  } else if (t > 8.1 && t < 11.7) {
-    const catchUp = smooth(t, 8.1, 8.55)
+  if (t >= 4.1 && t < 8) {
+    const take = smooth(t, 4.1, 4.56)
     fish(
-      (hole - dx) * (1 - catchUp) + x * catchUp,
-      0.18 * (1 - catchUp) + y * catchUp,
+      hole + (x - hole) * take,
+      0.18 + (y - 0.18) * take,
       0.4 * sin(t * 9),
-      1 - smooth(t, 10, 11.7),
+      (0.67 + 0.55 * take) * (1 - smooth(t, 6.1, 8)),
     )
   }
-  return label
+  return t < 1.25 ? "얼음 깨는 중" : t < 4.6 || t >= 8 ? "얼음낚시 중" : "생선 먹는 중"
 }
 let inView = true
 new IntersectionObserver(([entry]) => {
@@ -274,8 +281,8 @@ function frame(now) {
       const before = elapsed
       elapsed += Math.min(0.08, (now - last) / 1000)
       advancePreview(elapsed)
-      if (isGaming(before) !== isGaming(elapsed)) {
-        // Crossfade between the walk and seated pose, then release the frame.
+      if (activityAt(scene, before) !== activityAt(scene, elapsed)) {
+        // Keep one outgoing frame for the transition between activities.
         previousFrame = canvas.cloneNode()
         previousFrame.getContext("2d").drawImage(canvas, 0, 0)
         fadeStart = elapsed

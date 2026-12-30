@@ -55,7 +55,8 @@ const hour = value => String(value).padStart(2, "0")
         {periods.map(({ scene, label, actions, start, end }) => (
           <button
             data-scene={scene}
-            style={`--hours: ${end - start}`}
+            data-start={start}
+            style={`--start: ${start}; --hours: ${end - start}`}
             aria-label={start + "시부터 " + end + "시까지 " + label + ", " + actions + " 재생"}>
             <span class="segment"></span>
             <span class="period">
@@ -166,15 +167,15 @@ const hour = value => String(value).padStart(2, "0")
     font-variant-numeric: tabular-nums;
   }
   .track:not([hidden]) {
+    position: relative;
     display: flex;
   }
   .track button {
     flex: var(--hours) 1 0;
     min-width: 0;
-    position: relative;
     flex-direction: column;
     justify-content: flex-start;
-    height: 58px;
+    height: 70px;
     padding-top: 31px;
     border-radius: 6px;
   }
@@ -194,6 +195,15 @@ const hour = value => String(value).padStart(2, "0")
     --from: #ff9953;
     --to: #ed5a49;
   }
+  [data-scene="lunch"],
+  [data-scene="fishing"] {
+    --from: #ff875a;
+    --to: #cf405f;
+  }
+  [data-scene="desk"] {
+    --from: #7076e8;
+    --to: #8b42ba;
+  }
   [data-scene="evening"] {
     --from: #a15ab0;
     --to: #5946ae;
@@ -205,8 +215,8 @@ const hour = value => String(value).padStart(2, "0")
   .segment {
     position: absolute;
     top: 15px;
-    left: var(--gap);
-    right: var(--gap);
+    left: calc(var(--start) * 100% / 24 + var(--gap));
+    right: calc((24 - var(--start) - var(--hours)) * 100% / 24 + var(--gap));
     border-radius: 6px;
     height: 8px;
     transform: translateY(-50%);
@@ -234,8 +244,8 @@ const hour = value => String(value).padStart(2, "0")
   }
   .period {
     display: flex;
-    align-items: baseline;
-    gap: 7px;
+    flex-direction: column;
+    align-items: center;
     line-height: 1.4;
     white-space: nowrap;
     font-weight: 600;
@@ -321,13 +331,12 @@ const hour = value => String(value).padStart(2, "0")
     }
   }
   @media (max-width: 1150px) {
-    .period {
-      flex-direction: column;
-      align-items: center;
-      gap: 0;
+    .hours span {
+      display: none;
     }
-    .track button {
-      height: 70px;
+    .hours::after {
+      content: "시";
+      font-size: 0.85em;
     }
   }
   .live:hover .back,
@@ -343,6 +352,24 @@ const hour = value => String(value).padStart(2, "0")
     }
     .plan-days button {
       padding-inline: 10px;
+    }
+  }
+  @media (max-width: 720px) {
+    /* Keep the rail proportional and give each chapter a full touch target. */
+    .track button {
+      flex: 1;
+      padding-top: 31px;
+      height: 74px;
+    }
+    .period {
+      width: calc(100% - 3px);
+      padding-block: 3px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--ink) 5%, transparent);
+    }
+    .track [aria-pressed="true"] .period {
+      background: var(--ink);
+      color: var(--paper);
     }
   }
   @media (max-width: 550px) {
@@ -367,13 +394,7 @@ const hour = value => String(value).padStart(2, "0")
       font-size: 12px;
       letter-spacing: -0.04em;
     }
-    .hours span {
-      display: none;
-    }
-    .hours::after {
-      content: "시";
-      font-size: 10px;
-    }
+
     .readout {
       flex-direction: column;
       gap: 0;
