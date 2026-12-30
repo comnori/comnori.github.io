@@ -1,12 +1,56 @@
-// Paint the static layers once per resize or change of light.
-export function landscape(c, w, h, night, mobile, swimming, returning, introBottom) {
+import { skyPosition } from "./sky.js"
+import { smooth } from "./drawing.js"
+
+function celestialBody(c, { x, y, radius }, night, twilight) {
+  c.save()
+  c.translate(x, y)
+  c.scale(radius, radius)
+  const glow = c.createRadialGradient(0, 0, 0.92, 0, 0, 4.6)
+  glow.addColorStop(0, night ? "#aee7ff66" : "#fff7c8e6")
+  glow.addColorStop(0.32, night ? "#86d3ff24" : "#ffeb9d60")
+  glow.addColorStop(1, night ? "#78ccff00" : "#ffdd8c00")
+  c.fillStyle = glow
+  c.fillRect(-4.6, -4.6, 9.2, 9.2)
+
+  const disc = c.createLinearGradient(-0.28, -1, 0.28, 1)
+  disc.addColorStop(0, night ? "#ffffff" : "#fffef1")
+  disc.addColorStop(1, night ? "#b4d6ed" : "#ffdf84")
+  c.beginPath()
+  c.arc(0, 0, 1, 0, Math.PI * 2)
+  c.fillStyle = disc
+  c.fill()
+  if (night) {
+    // Small angular craters keep the moon distinct even in a daylight preview.
+    for (const [cx, cy, r] of [
+      [-0.44, -0.32, 0.21],
+      [-0.63, 0.08, 0.1],
+      [0.34, 0.36, 0.23],
+      [0.62, 0.04, 0.105],
+      [0.04, 0.62, 0.08],
+    ]) {
+      c.beginPath()
+      for (let i = 0; i < 7; i++) {
+        const a = (i * 2 * Math.PI) / 7
+        c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+      }
+      c.fillStyle = "#6896b839"
+      c.fill()
+    }
+  } else {
+    c.globalAlpha = twilight * 0.65
+    c.fillStyle = "#ffbc58"
+    c.fill()
+  }
+  c.restore()
+}
+
+export function landscape(c, view, minutes, night, swimming = false) {
+  const { width: w, height: h, mobile } = view
+  const body = skyPosition(minutes, view)
+  const twilight = night ? 0 : 1 - smooth(Math.min(body.progress, 1 - body.progress), 0, 0.22)
   let seed = 783
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const horizon = h * (mobile ? 0.61 : 0.59)
-  const sunset = returning && !night
-  const radius = Math.min(w * 0.065, h * 0.071)
-  const sunX = w * (mobile ? 0.85 : sunset ? 0.625 : 0.76)
-  const sunY = mobile ? Math.max(h * 0.46, introBottom + radius + 5) : h * (sunset ? 0.47 : 0.25)
   function gradient(top, bottom, colors) {
     const g = c.createLinearGradient(0, top, 0, bottom)
     colors.forEach((s, i) => g.addColorStop(i / (colors.length - 1), s))
@@ -26,24 +70,17 @@ export function landscape(c, w, h, night, mobile, swimming, returning, introBott
     c.fillStyle = color
     c.fill()
   }
-  gradient(
-    0,
-    horizon + 1,
-    night
-      ? ["#0b1b33", "#173b62", "#498bac"]
-      : sunset
-        ? ["#9bb4df", "#ffd0bb", "#ffb27e"]
-        : ["#88c8e5", "#c2e6ee", "#fff4d6"],
-  )
-  const glow = c.createRadialGradient(sunX, sunY, 0, sunX, sunY, radius * 5)
-  glow.addColorStop(0, night ? "#affaff4a" : "#fff5cded")
-  glow.addColorStop(1, "#fffbdc00")
-  c.fillStyle = glow
-  c.fillRect(0, 0, w, horizon)
+  gradient(0, horizon + 1, night ? ["#0b1b33", "#173b62", "#498bac"] : ["#88c8e5", "#c2e6ee", "#fff4d6"])
+  if (twilight) {
+    c.globalAlpha = twilight
+    gradient(0, horizon + 1, ["#8faada", "#ffc7b7", "#ffae74"])
+    c.globalAlpha = 1
+  }
   if (night) {
     for (let i = 0; i < 110; i++) circle(rand() * w, rand() * horizon, rand() * 1.4, "#fff9")
+    seed = 783 // Keep the same mountain silhouettes and waves under both skies.
   }
-  circle(sunX, sunY, radius, night ? "#ecffff" : "#fffce8")
+  celestialBody(c, body, night, twilight)
   if (!night) {
     for (const [x, y, size] of [
       [0.07, 0.21, 0.09],
@@ -117,17 +154,27 @@ export function landscape(c, w, h, night, mobile, swimming, returning, introBott
     [0.987, 0.225, 0.16],
   ])
     peak(w * x, horizon, h * r, w * b)
-  gradient(
-    horizon,
-    h,
-    night ? ["#143754", "#377597"] : sunset ? ["#cc9ca0", "#5d85af", "#367897"] : ["#6abcca", "#228cae"],
-  )
+  gradient(horizon, h, night ? ["#143754", "#377597"] : ["#6abcca", "#228cae"])
+  if (twilight) {
+    c.globalAlpha = twilight
+    gradient(horizon, h, ["#cc9ca0", "#5d85af", "#367897"])
+    c.globalAlpha = 1
+  }
   for (let i = 0; i < 190; i++) {
     const x = rand() * w,
       y = horizon + rand() * h * 0.23,
       l = rand() * w * 0.09
     poly(i % 2 ? "#ffffff5a" : "#205c812b", x, y, x + l * 0.6, y - 1, x + l, y, x + l * 0.4, y + 2)
   }
+  // Broken highlights on the water follow the light across the horizon.
+  for (let i = 0; i < 15; i++) {
+    const x = body.x + Math.sin(i * 2.37) * body.radius * 0.55
+    const y = horizon + (i + 1) * h * 0.008
+    const length = body.radius * (0.54 + 0.32 * Math.cos(i * 4.8))
+    c.globalAlpha = 0.5 - i * 0.03
+    poly(night ? "#d6f4ff" : "#fff2bd", x - length, y, x, y - 1.4, x + length, y, x, y + 1.6)
+  }
+  c.globalAlpha = 1
   for (const [x, y, l] of [
     [0.09, 0.014, 0.26],
     [0.39, 0.028, 0.08],

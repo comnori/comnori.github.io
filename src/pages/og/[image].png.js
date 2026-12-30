@@ -52,7 +52,7 @@ function titleLines(c, title) {
 export function GET({ props: { title, subtitle } }) {
   const canvas = createCanvas(1200, 630)
   const c = canvas.getContext("2d")
-  landscape(c, 1200, 630, false, false, false, false, 0)
+  landscape(c, { width: 1200, height: 630 }, 11.5 * 60, false)
   const wash = c.createLinearGradient(0, 0, 920, 0)
   wash.addColorStop(0, "#effaff")
   wash.addColorStop(0.65, "#effaffed")

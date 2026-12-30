@@ -9,23 +9,35 @@
 * {
   box-sizing: border-box;
 }
+@property --darkness {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 :root {
+  --darkness: 0;
+  --day-paper: #f5fbfd;
+  --night-paper: #11243b;
   --ink: #122e41;
   --accent: #098b91;
-  --paper: #f5fbfd;
+  --paper: var(--day-paper);
   --line: #17394838;
 }
 [data-night="true"] {
+  --darkness: 1;
   --ink: #f2faff;
   --accent: #5fe1d9;
-  --paper: #11243b;
+  --paper: var(--night-paper);
   --line: #efffff55;
 }
 body {
   margin: 0;
   font-family: "Plus Jakarta Sans Variable", "Noto Sans CJK KR", sans-serif;
-  background: var(--paper);
+  background: var(--day-paper);
   color: var(--ink);
+}
+[data-night="true"] body {
+  background-color: var(--night-paper);
 }
 a,
 button,
@@ -246,7 +258,7 @@ footer time {
 }
 @media (max-aspect-ratio: 1/1), (max-width: 720px) {
   .intro {
-    top: calc((100% - var(--reserve)) * 0.29);
+    top: max(200px, calc((100% - var(--reserve)) * 0.31));
     left: 0;
     width: 100%;
     text-align: center;
@@ -577,6 +589,28 @@ article h2 {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  :root {
+    --light-duration: 600ms;
+    transition: --darkness var(--light-duration) ease-in-out;
+  }
+  body,
+  .hero {
+    transition: background-color var(--light-duration) ease-in-out;
+  }
+  /* Switch ink and button surfaces together instead of fading through grey on grey. */
+  @supports (transition-behavior: allow-discrete) {
+    :root {
+      transition:
+        --darkness var(--light-duration) ease-in-out,
+        --ink var(--light-duration) ease-in-out allow-discrete,
+        --accent var(--light-duration) ease-in-out allow-discrete,
+        --paper var(--light-duration) ease-in-out allow-discrete,
+        --line var(--light-duration) ease-in-out allow-discrete;
+    }
+    .day-plan {
+      transition: --selected var(--light-duration) ease-in-out allow-discrete;
+    }
+  }
   html {
     scroll-behavior: smooth;
   }

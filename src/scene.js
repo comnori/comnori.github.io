@@ -5,7 +5,8 @@ const pause = document.querySelector("#pause")
 const activity = document.querySelector("#activity")
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 const compact = matchMedia("(max-aspect-ratio:1/1),(max-width:720px)")
-const state = { scene: null, journey: 0, elapsed: 0, epoch: 0, view: null, night: false }
+const root = document.documentElement
+const state = { scene: null, journey: 0, minutes: 0, elapsed: 0, epoch: 0, view: null, night: false, darkness: 0 }
 let paused = reduced.matches
 let pausedBeforePreview
 let inView = true
@@ -28,18 +29,25 @@ pause.onclick = () => {
 reduced.onchange = () => {
   paused = reduced.matches
   pausedBeforePreview = undefined
+  dirty = true
   controls()
 }
 controls()
 
 // Read layout only when it changes. Changing chapters never resizes the DOM canvas.
 function measure() {
+  const intro = document.querySelector(".intro").getBoundingClientRect()
   const links = document.querySelector(".links").getBoundingClientRect()
+  const header = document.querySelector("header")
+  const top = canvas.getBoundingClientRect().top
   const view = {
     width: canvas.clientWidth,
     height: canvas.clientHeight,
     linksRight: links.right,
-    introBottom: links.bottom - canvas.getBoundingClientRect().top,
+    introLeft: intro.left,
+    introTop: intro.top - top,
+    headerBottom: Math.max(...Array.from(header.children, el => el.getBoundingClientRect().bottom)) - top,
+    introBottom: links.bottom - top,
     dpr: Math.min(devicePixelRatio, economy ? 1.25 : 2),
     mobile: compact.matches,
   }
@@ -48,7 +56,9 @@ function measure() {
   dirty = true
 }
 
-function selectScene(next, preview, progress, restart) {
+function selectScene(next, preview, progress, restart, minutes) {
+  if (paused && Math.floor(minutes) !== Math.floor(state.minutes)) dirty = true
+  state.minutes = minutes
   state.journey = progress
   if (!restart) {
     if (paused && preview) dirty = true
@@ -83,8 +93,10 @@ function complete({ label, epoch }) {
 
 // Keep just the newest state while the renderer is busy, including during a drag.
 function frame(now) {
-  if (inView && !document.hidden && (dirty || (!paused && now - last >= 1000 / (economy ? 20 : 30)))) {
-    if (!dirty && last) {
+  const changingLight = state.darkness !== Number(state.night)
+  const due = (!paused || changingLight) && now - last >= 1000 / (economy ? 20 : 30)
+  if (inView && !document.hidden && (dirty || due)) {
+    if (!dirty && !paused && last) {
       state.elapsed += Math.min(0.1, (now - last) / 1000)
       advancePreview(state.elapsed)
     }
@@ -93,7 +105,8 @@ function frame(now) {
       dirty = false
       busy = true
       sentAt = performance.now()
-      state.night = document.documentElement.dataset.night === "true"
+      // The same CSS transition drives the UI and the worker, even with the bear paused.
+      if (changingLight) state.darkness = Number(getComputedStyle(root).getPropertyValue("--darkness"))
       if (worker) worker.postMessage(state)
       else complete({ label: render(state), epoch: state.epoch })
     }
@@ -134,9 +147,15 @@ const advancePreview = connectTimeline(selectScene)
 observe()
 size.observe(document.querySelector(".links"))
 document.fonts.ready.then(measure)
+state.night = root.dataset.night === "true"
+state.darkness = Number(state.night)
 new MutationObserver(() => {
-  if (state.night !== (document.documentElement.dataset.night === "true")) dirty = true
-}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-night"] })
+  const night = root.dataset.night === "true"
+  if (state.night !== night) {
+    state.night = night
+    dirty = true
+  }
+}).observe(root, { attributes: true, attributeFilter: ["data-night"] })
 
 if (canvas.transferControlToOffscreen && typeof Worker !== "undefined") {
   try {

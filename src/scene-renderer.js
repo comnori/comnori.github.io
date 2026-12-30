@@ -12,9 +12,9 @@ export function createRenderer(canvas) {
   const c = canvas.getContext("2d")
   let w, h, scale, centerX, mobile, night, scene, journey, elapsed, route, backdrop
   let previousFrame, fadeStart, lastAction, lastEpoch, lastView
-  const backgrounds = new Map()
+  let previousBackdrop, lastMinute, darkness
 
-  function prepare(view) {
+  function prepare(view, minute) {
     const { width, height, dpr, linksRight, introBottom } = view
     w = width
     h = height
@@ -37,42 +37,44 @@ export function createRenderer(canvas) {
     const indoors = scene === "work" || scene === "lunch"
     if (indoors) scale = mobile ? Math.min(w * 0.184, h * 0.106, available / 3.25) : Math.min(w * 0.094, h * 0.134)
     const swimming = scene === "toWork" || scene === "toIsland"
-    const key = (swimming ? scene : indoors ? "study" : "island") + night
-    if (!backgrounds.has(key)) {
-      // Keep at most two recent backgrounds, or just one on large displays.
-      const limit = pixelWidth * pixelHeight > 2000000 ? 1 : 2
-      if (backgrounds.size >= limit) backgrounds.delete(backgrounds.keys().next().value)
-      const surface = createSurface(pixelWidth, pixelHeight)
-      const bg = surface.getContext("2d")
-      bg.scale(dpr, dpr)
-      landscape(bg, w, h, night, mobile, swimming, scene === "toIsland", introBottom)
-      const coastRoute = swimming ? coast(bg, w, h, mobile) : null
-      if (indoors) {
-        position(bg)
-        study(bg)
-      }
-      backgrounds.set(key, { surface, coastRoute })
+    // Repaint the same surface as the clock moves. Keep the outgoing sky only during a fade.
+    backdrop ??= createSurface(pixelWidth, pixelHeight)
+    const bg = backdrop.getContext("2d")
+    bg.setTransform(dpr, 0, 0, dpr, 0, 0)
+    landscape(bg, view, minute, night, swimming)
+    route = swimming ? coast(bg, w, h, mobile) : null
+    if (indoors) {
+      position(bg)
+      study(bg)
     }
-    const cached = backgrounds.get(key)
-    backdrop = cached.surface
-    route = cached.coastRoute
   }
 
   const { sin, cos, PI } = Math
   return function render(frame) {
     const resized = frame.view.revision !== lastView
-    if (resized) backgrounds.clear()
+    if (resized) {
+      backdrop = previousBackdrop = null
+    } else if (frame.night !== night) {
+      const outgoing = backdrop
+      backdrop = previousBackdrop
+      previousBackdrop = outgoing
+    }
     const reset = resized || frame.epoch !== lastEpoch || frame.night !== night
     scene = frame.scene
     elapsed = frame.elapsed
     journey = frame.journey
     night = frame.night
+    darkness = frame.darkness
     const action = activityAt(scene, elapsed)
+    const minute = Math.floor(frame.minutes)
+    if (reset || minute !== lastMinute) {
+      lastMinute = minute
+      prepare(frame.view, minute)
+    }
     if (reset) {
       lastEpoch = frame.epoch
       lastView = frame.view.revision
       previousFrame = null
-      prepare(frame.view)
     } else if (lastAction !== action) {
       previousFrame = createSurface(canvas.width, canvas.height)
       previousFrame.getContext("2d").drawImage(canvas, 0, 0)
@@ -104,6 +106,13 @@ export function createRenderer(canvas) {
   }
   function draw(action) {
     c.drawImage(backdrop, 0, 0, w, h)
+    // Blend scenery only so moving paws and the swimmer never leave a ghost image.
+    if (previousBackdrop) {
+      c.globalAlpha = night ? 1 - darkness : darkness
+      if (c.globalAlpha > 0) c.drawImage(previousBackdrop, 0, 0, w, h)
+      else previousBackdrop = null
+      c.globalAlpha = 1
+    }
     c.save()
     let label
     if (route) {
@@ -119,16 +128,16 @@ export function createRenderer(canvas) {
           label = "샌드위치 먹는 중"
           break
         case "run":
-          runTogether(c, scale, elapsed, night)
+          runTogether(c, scale, elapsed, darkness >= 0.5)
           label = runLabel
           break
         case "game":
         case "code":
-          atDesk(c, scale, elapsed, night, action === "game")
+          atDesk(c, scale, elapsed, darkness >= 0.5, action === "game")
           label = action === "game" ? "게임 중" : "코딩 중"
           break
         case "movie":
-          movie(c, scale, elapsed, night)
+          movie(c, scale, elapsed, darkness >= 0.5)
           label = "영화 보는 중"
           break
         case "sleep":
@@ -152,8 +161,8 @@ export function createRenderer(canvas) {
   }
 
   function iceBear(pose) {
-    oval(c, 0, 0.025, 1.39, 0.16, night ? "#19355185" : "#5487a74d")
-    if (night) c.filter = "brightness(.87) saturate(.8)"
+    oval(c, 0, 0.025, 1.39, 0.16, darkness >= 0.5 ? "#19355185" : "#5487a74d")
+    if (darkness) c.filter = `brightness(${1 - 0.13 * darkness}) saturate(${1 - 0.2 * darkness})`
     const model = bear(c, scale, { ...pose, breath: 0.019 * sin(elapsed * 2) })
     c.filter = "none"
     return model
@@ -161,7 +170,7 @@ export function createRenderer(canvas) {
 
   function sleep() {
     iceBear({ angle: 0.52, asleep: true })
-    c.fillStyle = night ? "#e8f9ff" : "#22516e"
+    c.fillStyle = darkness >= 0.5 ? "#e8f9ff" : "#22516e"
     for (let i = 0; i < 3; i++) {
       const v = (elapsed * 0.28 + i / 3) % 1
       c.globalAlpha = sin(PI * v)

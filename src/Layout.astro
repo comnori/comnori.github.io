@@ -1,6 +1,7 @@
 ---
 import Metadata from "./components/Metadata.astro"
 import { Sun, Moon, Monitor, ChevronDown, Check } from "@lucide/astro"
+import { sunrise, sunset } from "./sky"
 import "./styles/global.css"
 const analytics = import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ACCOUNT
 const google = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION
@@ -35,14 +36,14 @@ const { home = false } = Astro.props
         content={naver}
       />
     )}
-    <script is:inline>
-      function updateLight(mode) {
+    <script define:vars={{ sunrise, sunset }}>
+      window.updateLight = function (mode) {
         const root = document.documentElement
         const hour = Number(
           root.dataset.previewHour ?? new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }),
         )
         root.dataset.mode = mode
-        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 20 || hour < 8)))
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= sunset || hour < sunrise)))
       }
       try {
         updateLight(localStorage.getItem("light") || "auto")

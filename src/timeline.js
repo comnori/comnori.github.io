@@ -56,7 +56,7 @@ export function connectTimeline(select) {
       window.updateLight(root.dataset.mode)
     }
     updatePosition(minutes)
-    select(active.scene, preview, progressAt(active, minutes), changed)
+    select(active.scene, preview, progressAt(active, minutes), changed, minutes)
   }
 
   function updatePosition(minutes) {
@@ -126,7 +126,7 @@ export function connectTimeline(select) {
     const minutes = (active.start + (active.end - active.start) * progress) * 60
     const minute = Math.min(Math.floor(minutes), active.end * 60 - 1)
     if (slider.valueAsNumber !== minute) updatePosition(minute)
-    select(active.scene, true, progress, false)
+    select(active.scene, true, progress, false, minute)
     if (progress === 1) playingTrip = false
   }
 }
