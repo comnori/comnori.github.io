@@ -3,153 +3,197 @@ import { box, oval, poly, smooth } from "./drawing"
 
 const { sin, cos, PI } = Math
 
-function headphones(c, anchor) {
-  const [x, y] = anchor(0.32, 0.32, 0)
-  c.lineWidth = 0.092
-  c.strokeStyle = "#223755"
-  c.beginPath()
-  c.ellipse(x, y + 0.32, 0.68, 0.61, 0, PI, 2 * PI)
-  c.stroke()
-  for (const side of [-1, 1]) {
-    const [u, v] = anchor(0.39, 0.1, side * 0.45)
-    oval(c, u, v, 0.158, 0.257, "#1c3048")
-    oval(c, u + side * 0.065, v, 0.12, 0.223, "#0f8ca7")
-    oval(c, u + side * 0.095, v - 0.005, 0.079, 0.164, "#52d9e6")
-    oval(c, u + side * 0.115, v, 0.035, 0.068, "#dffff4")
-  }
-  const [earX, earY] = anchor(0.39, 0.1, 0.45)
-  c.strokeStyle = "#203550"
-  c.lineWidth = 0.032
-  c.beginPath()
-  c.moveTo(earX, earY + 0.08)
-  c.quadraticCurveTo(earX + 0.11, earY + 0.61, earX - 0.42, earY + 0.64)
-  c.stroke()
-  box(c, earX - 0.52, earY + 0.585, 0.21, 0.106, 0.053, "#1c3048")
-  oval(c, earX - 0.47, earY + 0.64, 0.022, 0.022, "#60ffe9")
-}
-
-function controller(c, t, roll) {
+// All headset parts use the same head-space projection as the glasses and ears.
+function headphones(c, anchor, light) {
   c.save()
-  c.translate(-0.189, -0.71)
-  c.rotate(-roll)
-  const body = "#233759"
+  c.lineCap = "round"
+  c.beginPath()
+  c.moveTo(...anchor(0.32, 0.24, -0.408))
+  c.bezierCurveTo(...anchor(0.32, 0.51, -0.42), ...anchor(0.32, 0.51, 0.42), ...anchor(0.32, 0.24, 0.408))
+  c.strokeStyle = "#142339"
+  c.lineWidth = 0.111
+  c.stroke()
+  c.strokeStyle = "#405779"
+  c.lineWidth = 0.045
+  c.stroke()
+
   for (const side of [-1, 1]) {
+    const [x, y] = anchor(0.322, 0.253, side * 0.378)
+    const [u, v] = anchor(0.322, 0.04, side * 0.378)
     c.save()
+    c.translate(x, y)
+    c.rotate(Math.atan2(x - u, v - y))
     c.scale(side, 1)
-    c.rotate(0.29)
-    box(c, 0.22, -0.38, 0.37, 0.73, 0.18, body)
-    box(c, 0.25, -0.35, 0.31, 0.63, 0.15, "#40577d")
+    oval(c, 0, 0, 0.188, 0.275, "#101c32")
+    oval(c, 0.067, -0.006, 0.142, 0.255, "#2e425f")
+    oval(c, 0.086, -0.01, 0.115, 0.216, light)
+    oval(c, 0.08, -0.01, 0.085, 0.177, "#13263c")
+    oval(c, 0.086, -0.025, 0.053, 0.115, "#425974")
     c.restore()
   }
-  box(c, -0.62, -0.267, 1.24, 0.39, 0.18, body)
-  box(c, -0.59, -0.245, 1.18, 0.318, 0.148, "#465f85")
-  box(c, -0.471, -0.115, 0.237, 0.071, 0.012, "#10233e")
-  box(c, -0.387, -0.199, 0.071, 0.237, 0.012, "#10233e")
-  for (let i = 0; i < 4; i++) {
-    const a = (i * PI) / 2
-    const press = Math.floor(t * 6) % 4 === i
-    oval(
-      c,
-      0.35 + 0.105 * cos(a),
-      -0.076 + 0.105 * sin(a),
-      0.047,
-      0.047,
-      press ? "#fff" : ["#ff685a", "#65e7d6", "#80bbff", "#ffc957"][i],
-    )
-  }
-  box(c, -0.1, -0.153, 0.2, 0.045, 0.022, "#66ffed")
+  c.strokeStyle = "#16263d"
+  c.lineWidth = 0.032
+  c.beginPath()
+  c.moveTo(...anchor(0.36, 0.148, 0.448))
+  c.bezierCurveTo(...anchor(0.6, -0.13, 0.55), ...anchor(0.87, -0.15, 0.41), ...anchor(0.975, -0.159, 0.215))
+  c.stroke()
+  const [x, y] = anchor(0.975, -0.159, 0.215)
+  box(c, x - 0.084, y - 0.05, 0.168, 0.1, 0.05, "#15273d")
+  oval(c, x - 0.034, y, 0.021, 0.021, light)
   c.restore()
 }
 
-// The same RGB sample lights the game, the desk edge and the facets of the head.
+// Align the two grips with the animated paws, including their opposing lifts.
+function controller(c, [left, right], t, light) {
+  c.save()
+  c.translate((left[0] + right[0]) / 2, (left[1] + right[1]) / 2)
+  c.rotate(Math.atan2(right[1] - left[1], right[0] - left[0]))
+  c.scale(Math.hypot(right[0] - left[0], right[1] - left[1]), 1)
+
+  // Curved grips, shoulder buttons and the recessed bridge between both hands.
+  for (const side of [-1, 1]) {
+    c.save()
+    c.scale(side, 1)
+    box(c, 0.245, -0.29, 0.238, 0.127, 0.052, "#101c2d")
+    c.beginPath()
+    c.moveTo(-0.006, -0.235)
+    c.lineTo(0.368, -0.239)
+    c.bezierCurveTo(0.61, -0.238, 0.614, 0.03, 0.623, 0.218)
+    c.bezierCurveTo(0.627, 0.342, 0.493, 0.369, 0.411, 0.27)
+    c.lineTo(0.275, 0.106)
+    c.lineTo(-0.006, 0.106)
+    c.fillStyle = "#15243f"
+    c.fill()
+    c.restore()
+  }
+  box(c, -0.554, -0.228, 1.108, 0.302, 0.138, "#465e82")
+  box(c, -0.173, -0.201, 0.346, 0.108, 0.04, "#1b2d46")
+  box(c, -0.109, -0.155, 0.218, 0.036, 0.017, light)
+  box(c, -0.423, -0.129, 0.18, 0.06, 0.012, "#102138")
+  box(c, -0.363, -0.189, 0.06, 0.18, 0.012, "#102138")
+  for (let i = 0; i < 4; i++) {
+    const a = (i * PI) / 2
+    oval(
+      c,
+      0.333 + 0.085 * cos(a),
+      -0.1 + 0.074 * sin(a),
+      0.036,
+      0.036,
+      ["#fa8072", "#6ae8bc", "#86c8ff", "#ffcf55"][i],
+    )
+  }
+  for (const side of [-1, 1]) {
+    c.save()
+    c.scale(side, 1)
+    oval(c, 0.168, 0.017, 0.086, 0.076, "#101e34")
+    oval(c, 0.168 + 0.012 * sin(5 * t), -0.001, 0.061, 0.046, "#253958")
+    // Wrap the tips of each paw around the handle, leaving the controls exposed.
+    const press = (1 + sin(t * 9 + side * 1.67)) / 2
+    c.rotate(-0.21)
+    const fur = c.createLinearGradient(0.45, 0, 0.688, 0.128)
+    fur.addColorStop(0, "#fff9ea")
+    fur.addColorStop(1, side > 0 ? "#c3ccd0" : "#ede5d5")
+    oval(c, 0.501 - press * 0.029, 0.015 + press * 0.026, 0.114, 0.068, fur)
+    for (let i = 0; i < 3; i++) {
+      const x = 0.537 + 0.014 * i
+      const y = 0.11 + 0.069 * i
+      oval(c, x, y, 0.115, 0.058, "#9baab7")
+      oval(c, x, y - 0.014, 0.113, 0.056, fur)
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+// A single RGB sample drives the bear's reflected light and all the LEDs.
 function screenColor(t) {
   return [0, 2, 4].map(offset => Math.round(145 + 109 * cos(1.65 * t + offset)))
 }
 
-function arcade(c, t, color) {
+function monitorBack(c, light) {
   c.save()
-  c.scale(1.53, 1.47)
-  const sky = c.createLinearGradient(0, -0.36, 0, 0.35)
-  sky.addColorStop(0, "rgb(" + color + ")")
-  sky.addColorStop(1, "#242469")
-  box(c, -0.61, -0.35, 1.22, 0.7, 0.024, sky)
-  for (let i = 0; i < 14; i++) {
-    const x = 0.58 - ((t * 0.14 + i * 0.365) % 1.16)
-    oval(c, x, -0.14 + 0.14 * cos(i * 2.45), 0.009, 0.009, "#ffffffb5")
-  }
-  for (let i = 0; i < 12; i++) {
-    const x = 0.61 - ((t * 0.34 + i * 0.148) % 1.48)
-    const h = 0.11 + 0.054 * sin(i * 5)
-    box(c, x, 0.244 - h, 0.16, h, 0, "#191f59aa")
-  }
-  box(c, -0.61, 0.248, 1.22, 0.112, 0, "#151844")
-  box(c, -0.61, 0.234, 1.22, 0.018, 0, "#86ffff")
-  for (let i = 0; i < 3; i++) oval(c, -0.526 + i * 0.056, -0.276, 0.017, 0.017, "#ffdf80")
-  const phase = t % 2
-  const leap = sin(PI * smooth(phase, 0.5, 1.56))
-  const hit = smooth(phase, 0.9, 1.08)
+  c.translate(-1.192, -1.281)
+  // Faceted rear housing, vents and light strips on both sides of the mount.
   c.save()
-  c.translate(-0.26, 0.1 - 0.25 * leap)
-  poly(c, "#ff7a50", -0.138, 0, -0.21, -0.083, -0.21, 0.085)
-  poly(c, "#ffb343", -0.16, 0, -0.03, -0.094, 0.09, -0.094, 0.166, 0, 0.1, 0.082, -0.065, 0.082)
-  box(c, 0.066, -0.052, 0.043, 0.047, 0, "#193250")
+  c.transform(1, -0.066, 0, 1, 0, 0)
+  box(c, -1.02, -0.671, 2.135, 1.305, 0.083, "#586f8b")
+  box(c, -1.084, -0.636, 2.147, 1.303, 0.082, "#122138")
+  box(c, -1.052, -0.609, 2.086, 1.206, 0.057, "#334962")
+  poly(c, "#405975", -1.02, -0.603, 1.021, -0.603, 0.644, -0.25, -0.648, -0.25)
+  poly(c, "#223652", -1.047, 0.356, -0.59, 0.023, 0.587, 0.023, 1.032, 0.356, 1.032, 0.577, -1.047, 0.577)
+  for (const side of [-1, 1]) {
+    c.save()
+    c.scale(side, 1)
+    poly(c, "#1c3048", 0.253, -0.126, 0.943, -0.452, 0.943, -0.186, 0.37, 0.145, 0.203, 0.145)
+    for (let i = 0; i < 7; i++) box(c, 0.438 + 0.072 * i, 0.353 - 0.022 * i, 0.038, 0.135, 0.012, "#0f1e31")
+    c.beginPath()
+    c.moveTo(0.204, 0.051)
+    c.lineTo(0.414, 0.051)
+    c.lineTo(0.894, -0.227)
+    c.strokeStyle = light
+    c.lineWidth = 0.157
+    c.globalAlpha = 0.16
+    c.stroke()
+    c.globalAlpha = 1
+    c.lineWidth = 0.055
+    c.stroke()
+    c.restore()
+  }
   c.restore()
-  c.translate(0.47 - 0.7 * Math.min(phase, 1), -0.147)
-  if (hit < 1) {
-    c.scale(1 - hit, 1 - hit)
-    poly(
-      c,
-      "#ffdf62",
-      0,
-      -0.12,
-      0.037,
-      -0.046,
-      0.12,
-      -0.03,
-      0.057,
-      0.02,
-      0.074,
-      0.108,
-      0,
-      0.062,
-      -0.074,
-      0.108,
-      -0.057,
-      0.02,
-      -0.12,
-      -0.03,
-      -0.037,
-      -0.046,
-    )
-  } else {
-    const radius = 0.22 * smooth(phase, 1, 1.65)
-    c.globalAlpha = 1 - smooth(phase, 1.2, 1.7)
-    for (let i = 0; i < 6; i++) oval(c, radius * cos((i * PI) / 3), radius * sin((i * PI) / 3), 0.026, 0.026, "#ffed7f")
-  }
+  // The upright and its hinge are in front of the backplate.
+  oval(c, 0, 0, 0.353, 0.346, "#102036")
+  oval(c, 0, 0, 0.304, 0.304, light)
+  oval(c, 0, 0, 0.255, 0.255, "#20324c")
+  box(c, -0.143, 0.097, 0.286, 0.976, 0.034, "#13233a")
+  box(c, -0.096, 0.144, 0.152, 0.899, 0.026, "#3c536b")
+  oval(c, 0, 0, 0.19, 0.19, "#314962")
+  oval(c, 0, 0.035, 0.084, 0.057, light)
+  for (let i = -1.5; i <= 1.5; i++) oval(c, i * 0.059, -0.081 + i * i * 0.023, 0.023, 0.032, light)
+  poly(c, "#16283f", -0.139, 0.967, 0.139, 0.967, 0.591, 1.137, -0.591, 1.137)
+  poly(c, "#415875", -0.106, 0.967, 0.12, 0.967, 0.534, 1.098, -0.526, 1.098)
   c.restore()
 }
 
-function editor(c, t) {
-  box(c, -0.94, -0.52, 1.88, 1.04, 0.03, "#142239")
-  box(c, -0.94, -0.52, 1.88, 0.122, 0.018, "#314461")
-  const colors = ["#ec80bd", "#8cdaf6", "#ffd185", "#95e495", "#bac4ff"]
-  for (let i = 0; i < 3; i++) oval(c, -0.86 + i * 0.074, -0.46, 0.021, 0.021, colors[i])
-  box(c, -0.935, -0.397, 0.35, 0.905, 0, "#1e334e")
-  const line = Math.floor(t * 1.4) % 8
-  for (let i = 0; i < 8; i++) {
-    const y = -0.323 + i * 0.106
-    box(c, -0.856, y, 0.19 + 0.037 * sin(i * 4), 0.031, 0.014, "#6282a6")
-    if (i > line) continue
-    let x = -0.49 + [0, 1, 1, 2, 2, 1, 1, 0][i] * 0.118
-    for (let j = 0; j < 4; j++) {
-      const length = 0.167 + 0.103 * cos(j * 8 + i * 5)
-      const typed = i === line ? smooth((t * 1.4) % 1, j / 4, (j + 1) / 4) : 1
-      if (typed) box(c, x, y, length * typed, 0.045, 0.011, colors[(i + j) % 5])
-      x += (length + 0.055) * typed
+// Key widths in units, from the number row down to the space bar.
+const keyRows = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
+  [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
+  [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75],
+  [1.25, 1.25, 1.25, 5.5, 1.25, 1.25, 1.25, 1],
+]
+
+function keyboard(c, t, paws) {
+  c.save()
+  c.translate(0.65, -0.235)
+  box(c, -1.009, 0.12, 2.018, 0.136, 0.048, "#102037")
+  poly(c, "#273b56", -1.01, 0.186, -0.848, -0.218, 0.848, -0.218, 1.01, 0.186)
+  const typingSide = sin(t * 14) < 0 ? 1 : 0
+  const press = Math.floor((t * 14) / PI)
+  keyRows.forEach((keys, row) => {
+    const pitch = 0.113 + 0.005 * row
+    const y = -0.216 + row * 0.079
+    let x = -7 * pitch
+    keys.forEach((width, index) => {
+      const w = pitch * width - 0.017
+      const active = row === 1 + (press % 3) && index === 2 + 5 * typingSide + (press % 2)
+      const accent = (row === 0 && !index) || (row === 2 && index === keys.length - 1)
+      const color = active ? "#54eee5" : accent ? "#ffa968" : width >= 1.25 && width < 5 ? "#7098b5" : "#dfecf1"
+      box(c, x, y, w, 0.072, 0.012, "#52718c")
+      box(c, x, y + (active ? 0.02 : 0), w, 0.05, 0.01, color)
+      x += pitch * width
+    })
+  })
+  c.restore()
+  // Draw the leading edge of each paw over the top rows as the keys depress.
+  for (const [x, y] of paws) {
+    for (let i = -1; i <= 1; i++) {
+      const u = 0.84 + x + i * 0.089
+      const v = y + 0.12 - i * i * 0.023
+      oval(c, u, v, 0.07, 0.081, "#a5b1bc")
+      oval(c, u, v - 0.022, 0.069, 0.088, i > 0 ? "#e8e4d9" : "#fff7e7")
     }
-    if (i === line) box(c, x, y - 0.019, 0.018, 0.087, 0, "#fff")
   }
-  box(c, -0.925, 0.461, 1.85, 0.05, 0, "#2389b4")
 }
 
 function chair(c, movie) {
@@ -166,65 +210,40 @@ export function atDesk(c, unit, t, night, playing) {
   const light = playing ? "rgb(" + screen + ")" : "#73d5ee"
   oval(c, 0, 0.338, 2.27, 0.178, night ? "#102b5266" : "#4b85a34d")
   for (const x of [-1.85, 1.85]) box(c, x - 0.1, -0.14, 0.2, 0.51, 0.038, "#243b51")
-  const roll = 0.086 * sin(t * 3)
+  const rock = 0.066 * sin(t * 3)
   box(c, 0.75, 0.08, 0.18, 0.27, 0.033, "#162c45")
   box(c, 0.27, 0.286, 1.15, 0.078, 0.039, "#19304b")
   c.save()
   c.translate(0.84, 0)
   chair(c, false)
-  const { anchor } = bear(c, unit * 0.95, {
+  const { anchor, paws } = bear(c, unit * 0.95, {
     angle: 1.39,
     breath: 0.025 * sin(3 * t),
     seated: {
       turn: -0.083 + 0.058 * sin(3 * t),
       tilt: 0.14 + 0.057 * cos(t * 3),
-      tap: playing ? 0.034 * sin(9 * t) + 0.65 * roll : 0.063 * sin(t * 14),
-      hold: playing ? { height: 0.944, width: 0.69 } : { height: 0.59, width: 0.39 },
+      tap: playing ? 0.025 * sin(9 * t) + rock : 0.063 * sin(t * 14),
+      hold: playing ? { height: 0.974 + 0.033 * sin(4 * t), width: 0.53 } : { height: 0.715, width: 0.39 },
       glasses: !playing,
       screen,
     },
   })
   box(c, -0.97, 0.054, 1.93, 0.16, 0.076, "#203858")
   if (playing) {
-    headphones(c, anchor)
-    controller(c, t, roll)
+    headphones(c, anchor, light)
+    controller(c, paws, t, light)
   }
   c.restore()
 
-  // The monitor is angled toward the bear. Its side and stand sit on the desk.
-  box(c, -2.26, -0.16, 4.53, 0.238, 0.046, "#29354c")
-  poly(c, "#c88055", -2.12, -0.34, 2.1, -0.34, 2.27, -0.127, -2.26, -0.127)
-  box(c, -2.19, -0.115, 4.385, 0.047, 0.02, light)
-  box(c, -1.41, -0.825, 0.225, 0.61, 0.04, "#273b53")
-  box(c, -1.84, -0.257, 1.08, 0.076, 0.032, "#13263e")
+  box(c, -2.26, -0.003, 4.53, 0.181, 0.046, "#29354c")
+  poly(c, "#c88055", -2.12, -0.42, 2.1, -0.42, 2.27, 0.022, -2.26, 0.022)
+  box(c, -2.19, 0.034, 4.385, 0.047, 0.02, light)
+  monitorBack(c, light)
   if (!playing) {
-    poly(c, "#26364c", -0.22, -0.332, 1.33, -0.332, 1.46, -0.147, -0.31, -0.147)
-    for (let i = 0; i < 12; i++)
-      for (let j = 0; j < 2; j++)
-        box(
-          c,
-          -0.16 + i * 0.12,
-          -0.309 + j * 0.078,
-          0.1,
-          0.046,
-          0.011,
-          i === Math.floor(t * 7) % 12 ? "#fff" : "#7babcd",
-        )
-    oval(c, 1.71, -0.241, 0.14, 0.088, "#304056")
-    box(c, 1.698, -0.3, 0.024, 0.069, 0.01, light)
+    keyboard(c, t, paws)
+    oval(c, 1.862, -0.165, 0.14, 0.114, "#304056")
+    box(c, 1.85, -0.242, 0.024, 0.069, 0.01, light)
   }
-  c.save()
-  c.transform(1, 0.071, 0, 1, -1.287, -1.32)
-  box(c, -1.089, -0.636, 2.115, 1.311, 0.094, "#536680")
-  box(c, -1.018, -0.636, 2.055, 1.311, 0.077, "#152338")
-  box(c, -0.96, -0.55, 1.92, 1.095, 0.025, "#071932")
-  oval(c, 0.867, 0.603, 0.023, 0.023, light)
-  c.beginPath()
-  c.roundRect(-0.936, -0.516, 1.872, 1.032, 0.023)
-  c.clip()
-  if (playing) arcade(c, t, screen)
-  else editor(c, t)
-  c.restore()
 }
 
 // A short silent film: a balloon drifting over layers of mountains.

@@ -263,9 +263,10 @@ export function work(c, unit, elapsed) {
   }
   const { mouth } = bear(c, unit, { angle: 1.4, seated: pose, breath: 0.018 * sin(t * 2) })
   table(c)
+  // The raised lid occludes the cup and its steam on the way up and down.
+  coffee(c, mix(0.997, mouth[0] + 0.098, sip), mix(-0.39, mouth[1] + 0.025, sip), sip, t)
   laptop(c, 1 - closed)
   if (read) book(c, read, t)
-  coffee(c, mix(0.997, mouth[0] + 0.098, sip), mix(-0.39, mouth[1] + 0.025, sip), sip, t)
   if (think) {
     c.save()
     c.globalAlpha = think

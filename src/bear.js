@@ -89,9 +89,9 @@ export function bear(
     }
   }
   const bend = asleep ? 0.75 : bow * 0.35
-  let pointingPaw
+  let pawCenters
   if (seated) {
-    pointingPaw = seatedBody(mesh, seated, breath)
+    pawCenters = seatedBody(mesh, seated, breath)
   } else {
     const torso = (x, y, z) =>
       project(x, y + breath - bend * (asleep ? 1 : (x + 1.3) / 2.6) + swim * (0.19 * x - 0.12), z)
@@ -244,9 +244,9 @@ export function bear(
   c.drawImage(canvas, -2.5, -3, 5, 5)
   const local = ([u, v]) => [u / unit - 2.5, v / unit - 3]
   const anchor = (x, y, z) => local(head(x, y, z))
-  const paw = pointingPaw && local(project(...pointingPaw))
+  const paws = pawCenters?.map(center => local(project(...center)))
   if (seated && seated.glasses !== false) glasses(c, anchor)
-  return { anchor, paw, mouth: anchor(1, -0.22, 0), nose: anchor(1.025, 0, 0) }
+  return { anchor, paws, paw: seated?.point && paws[0], mouth: anchor(1, -0.22, 0), nose: anchor(1.025, 0, 0) }
 }
 
 // The last rings on each arm follow the prop held by that paw.
@@ -264,7 +264,7 @@ function seatedBody(mesh, pose, breath) {
     0,
     true,
   )
-  let pointingPaw
+  const centers = []
   const { read = 0, reach = 0, hold } = pose
   for (const side of [-1, 1]) {
     const sip = side === 1 ? (pose.sip ?? 0) : 0
@@ -283,7 +283,7 @@ function seatedBody(mesh, pose, breath) {
           ? 0.71 + read * 0.11 + reach * 0.78 - sip * 0.93
           : -0.58 - read * 0.24 + chin * 0.52
     const extension = 1.02 + chin * 0.15
-    if (point) pointingPaw = [extension + 0.15, lift, lateral]
+    centers.push([extension + (point ? 0.15 : 0.08), lift, lateral])
     mesh([
       [-0.31, 1.13, 0, 0, side * 0.53],
       [0.04, 1.09, 0.34, 0.31, side * 0.67],
@@ -295,7 +295,7 @@ function seatedBody(mesh, pose, breath) {
       [extension + 0.31, lift - 0.02, 0, 0, lateral],
     ])
   }
-  return pointingPaw
+  return centers
 }
 
 function glasses(c, anchor) {
