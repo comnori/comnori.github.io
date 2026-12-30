@@ -1,6 +1,7 @@
 import { landscape } from "./landscape"
 import { bear } from "./bear"
-import { commute, arrival, study, work } from "./igloo"
+import { coast, commute, study, work } from "./igloo"
+import { gaming } from "./gaming"
 import { schedule } from "./schedule"
 import { oval, smooth } from "./drawing"
 
@@ -17,8 +18,9 @@ let w,
   mobile,
   night,
   scene,
-  swimming,
-  exterior,
+  route,
+  previousFrame,
+  fadeStart,
   elapsed = 0,
   last = 0
 function controls() {
@@ -41,9 +43,10 @@ function resize() {
   night = document.documentElement.dataset.night === "true"
   const bg = backdrop.getContext("2d")
   bg.scale(dpr, dpr)
-  swimming = scene === "work" && elapsed < arrival
-  landscape(bg, w, h, night, mobile, swimming)
-  if (scene === "work" && !swimming) {
+  const swimming = scene === "toWork" || scene === "toIsland"
+  landscape(bg, w, h, night, mobile, swimming, scene === "toIsland")
+  route = swimming ? coast(bg, w, h, mobile) : null
+  if (scene === "work") {
     scale = Math.min(w * (mobile ? 0.184 : 0.094), h * (mobile ? 0.106 : 0.134))
     position(bg)
     study(bg)
@@ -70,11 +73,11 @@ function fish(x, y, angle, size) {
 }
 function tick() {
   const next = schedule(new Date())
-  clock.textContent = next.time
+  if (clock.textContent !== next.time) clock.textContent = next.time
   if (next.scene !== scene) {
-    exterior = null
+    previousFrame = null
     scene = next.scene
-    elapsed = scene === "work" && paused ? arrival + 1 : 0
+    elapsed = 0
     resize()
   }
 }
@@ -82,27 +85,38 @@ function position(ctx) {
   ctx.translate(w * (mobile ? 0.5 : 0.734), h * (mobile ? 0.807 : 0.77))
   ctx.scale(scale, scale)
 }
+const eveningDuration = 36
+const gameStart = 23
+function isGaming(t) {
+  return scene === "evening" && t % eveningDuration >= gameStart
+}
 function draw() {
   c.drawImage(backdrop, 0, 0, w, h)
   c.save()
   let label
-  if (swimming) {
-    label = commute(c, elapsed, w, h, mobile)
+  if (route) {
+    label = commute(c, elapsed, route, scene === "toIsland")
   } else if (scene === "work") {
     position(c)
-    label = work(c, scale, elapsed - arrival)
+    label = work(c, scale, elapsed)
   } else if (scene === "play") {
     position(c)
     play()
     label = "공놀이 중"
+  } else if (isGaming(elapsed)) {
+    position(c)
+    const size = mobile ? 0.94 : 1
+    c.scale(size, size)
+    gaming(c, scale * size, (elapsed % eveningDuration) - gameStart, night)
+    label = "게임 중"
   } else {
-    label = outdoor(scene === "sleep")
+    label = outdoor(scene === "sleep", elapsed % eveningDuration)
   }
   c.restore()
-  if (exterior) {
-    c.globalAlpha = 1 - smooth(elapsed, arrival, arrival + 0.55)
-    c.drawImage(exterior, 0, 0, w, h)
-    if (c.globalAlpha === 0) exterior = null
+  if (previousFrame) {
+    c.globalAlpha = 1 - smooth(elapsed, fadeStart, fadeStart + 0.45)
+    c.drawImage(previousFrame, 0, 0, w, h)
+    if (c.globalAlpha === 0) previousFrame = null
     c.globalAlpha = 1
   }
   if (activity.textContent !== label) activity.textContent = label
@@ -148,8 +162,7 @@ function play() {
   gloss.addColorStop(1, "#1e365d5c")
   oval(c, 0, 0, r, r, gloss)
 }
-function outdoor(sleeping) {
-  const t = elapsed % 28
+function outdoor(sleeping, t) {
   const walk = smooth(t, 0, 5) - smooth(t, 15, 21)
   const turn = smooth(t, 13, 15) - smooth(t, 21, 23)
   const distance = mobile ? 0.74 : 1.12
@@ -174,9 +187,7 @@ function outdoor(sleeping) {
           ? "낚시 중"
           : t < 12
             ? "식사 중"
-            : t < 23
-              ? "산책 중"
-              : "쉬는 중"
+            : "산책 중"
   c.translate(w * (mobile ? 0.52 : 0.725), h * (mobile ? 0.813 : 0.77))
   c.scale(scale, scale)
   c.save()
@@ -245,13 +256,15 @@ new IntersectionObserver(([entry]) => {
 function frame(now) {
   if (now - last >= 1000 / 30) {
     if (!paused && inView) {
+      const before = elapsed
       elapsed += Math.min(0.08, (now - last) / 1000)
-      if (swimming && elapsed >= arrival) {
-        // Crossfade once, then release the exterior frame.
-        exterior = canvas.cloneNode()
-        exterior.getContext("2d").drawImage(canvas, 0, 0)
-        resize()
-      } else draw()
+      if (isGaming(before) !== isGaming(elapsed)) {
+        // Crossfade between the walk and seated pose, then release the frame.
+        previousFrame = canvas.cloneNode()
+        previousFrame.getContext("2d").drawImage(canvas, 0, 0)
+        fadeStart = elapsed
+      }
+      draw()
     }
     last = now
   }

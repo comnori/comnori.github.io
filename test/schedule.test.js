@@ -7,15 +7,15 @@ const at = (date, time) => schedule(new Date(date + "T" + time + ":00+09:00")).s
 test("Seoul time, including the date change from UTC", () => {
   assert.deepEqual(schedule(new Date("2026-12-29T15:01:00Z")), { date: "2026-12-30", time: "00:01", scene: "sleep" })
 })
-test("work from 10:00 inclusive to 18:00 exclusive on weekdays", () => {
+test("weekdays have separate commutes and start directly at the desk at 10:00", () => {
   const day = "2026-12-30"
   for (const [time, expected] of Object.entries({
-    "06:00": "fish",
-    "09:59": "fish",
+    "08:00": "toWork",
+    "09:59": "toWork",
     "10:00": "work",
     "17:59": "work",
-    "18:00": "fish",
-    "21:59": "fish",
+    "18:00": "toIsland",
+    "19:59": "toIsland",
   })) {
     assert.equal(at(day, time), expected, time)
   }
@@ -35,13 +35,17 @@ test("weekends, lunar holidays, observed days, elections and temporary holidays"
     "2027-02-09",
     "2027-12-27",
   ]) {
-    for (const time of ["06:00", "12:00", "21:59"]) assert.equal(at(date, time), "play", date)
+    for (const time of ["08:00", "09:59", "10:00", "17:59", "18:00", "19:59"])
+      assert.equal(at(date, time), "play", date)
   }
 })
-test("bedtime takes priority over all activities", () => {
-  for (const date of ["2026-12-30", "2026-12-25", "2026-12-26"]) {
-    for (const time of ["22:00", "23:59", "00:00", "05:59"]) assert.equal(at(date, time), "sleep")
+test("evenings run until midnight and sleep lasts until 08:00 on all days", () => {
+  for (const date of ["2026-12-30", "2026-12-25", "2026-12-26", "2026-12-27"]) {
+    for (const time of ["20:00", "21:59", "22:00", "23:59"]) assert.equal(at(date, time), "evening", date)
+    for (const time of ["00:00", "05:59", "06:00", "07:59"]) assert.equal(at(date, time), "sleep", date)
   }
+  assert.equal(schedule(new Date("2026-12-31T14:59:59Z")).scene, "evening")
+  assert.equal(schedule(new Date("2026-12-31T15:00:00Z")).scene, "sleep")
 })
 test("recurring public holidays after published calendars", () => {
   for (const date of [

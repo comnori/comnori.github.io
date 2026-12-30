@@ -43,7 +43,7 @@ function triangle(a, b, c, color) {
 export function bear(
   c,
   scale,
-  { angle, stride = 0, phase = 0, breath = 0, asleep = false, bow = 0, swipe = 0, reach = 0, swim = 0, desk },
+  { angle, stride = 0, phase = 0, breath = 0, asleep = false, bow = 0, swipe = 0, reach = 0, swim = 0, seated },
 ) {
   const unit = Math.min(200, Math.ceil(scale * 1.55))
   const n = unit * 5
@@ -79,8 +79,8 @@ export function bear(
     }
   }
   const bend = asleep ? 0.75 : bow * 0.35
-  if (desk) {
-    seatedBody(mesh, desk, breath)
+  if (seated) {
+    seatedBody(mesh, seated, breath)
   } else {
     const torso = (x, y, z) =>
       project(x, y + breath - bend * (asleep ? 1 : (x + 1.3) / 2.6) + swim * (0.19 * x - 0.12), z)
@@ -140,18 +140,21 @@ export function bear(
       }
   }
   // Head, eyes, ears and frames share a single pivot for every pose.
-  const tilt = desk ? desk.tilt + breath : asleep ? 0.32 : bow * 0.95 - 0.03 + breath - swim * 0.14
-  const turn = desk ? desk.turn : dir * 0.25
+  const tilt = seated ? seated.tilt + breath : asleep ? 0.32 : bow * 0.95 - 0.03 + breath - swim * 0.14
+  const turn = seated ? seated.turn : dir * 0.25
   function head(x, y, z) {
-    if (desk) {
+    if (seated) {
       x *= 1.4
       y *= 1.4
       z *= 1.4
     }
     const f = x * cos(tilt) + y * sin(tilt)
     return project(
-      (desk ? 0.19 : 1) + f * cos(turn) - z * sin(turn),
-      (desk ? 1.93 : 1.69 - bend + swim * 0.21 - (asleep ? 0.39 : bow * 0.45)) + breath + y * cos(tilt) - x * sin(tilt),
+      (seated ? 0.19 : 1) + f * cos(turn) - z * sin(turn),
+      (seated ? 1.93 : 1.69 - bend + swim * 0.21 - (asleep ? 0.39 : bow * 0.45)) +
+        breath +
+        y * cos(tilt) -
+        x * sin(tilt),
       z * cos(turn) + f * sin(turn),
     )
   }
@@ -232,12 +235,11 @@ export function bear(
     const [u, v] = head(x, y, z)
     return [u / unit - 2.5, v / unit - 3]
   }
-  if (desk) glasses(c, anchor)
-  return { mouth: anchor(1, -0.22, 0), nose: anchor(1.025, 0, 0) }
+  if (seated && !seated.gaming) glasses(c, anchor)
+  return { anchor, mouth: anchor(1, -0.22, 0), nose: anchor(1.025, 0, 0) }
 }
 
-// On the chair the shoulders are above the elbows. The last rings describe
-// each wrist and paw, so the paws can type, lift the mug or hold the book.
+// The last rings on each arm follow the prop held by that paw.
 function seatedBody(mesh, pose, breath) {
   mesh(
     [
@@ -252,14 +254,29 @@ function seatedBody(mesh, pose, breath) {
     0,
     true,
   )
+  const { read = 0, reach = 0, gaming = false } = pose
   for (const side of [-1, 1]) {
-    const sip = side === 1 ? pose.sip : 0
-    const chin = side === -1 ? pose.think : 0
+    // Paws pointing forward when sitting on the ice. The desk normally hides them.
+    if (gaming) {
+      mesh([
+        [-0.25, 0.19, 0, 0, side * 0.49],
+        [0.3, 0.18, 0.36, 0.32, side * 0.56],
+        [0.72, 0.16, 0.28, 0.28, side * 0.68],
+        [0.98, 0.16, 0.32, 0.28, side * 0.71],
+        [1.12, 0.16, 0.285, 0.256, side * 0.71],
+        [1.2, 0.16, 0, 0, side * 0.71],
+      ])
+    }
+    const sip = side === 1 ? (pose.sip ?? 0) : 0
+    const chin = side === -1 ? (pose.think ?? 0) : 0
     const tap = pose.tap * side
-    const lift = 0.44 + tap + pose.read * 0.44 + sip * 1.06 + chin * 1.01
+    const lift = tap + (gaming ? 0.84 : 0.44 + read * 0.44 + sip * 1.06 + chin * 1.01)
     // Keep the paw on the handle as it travels from the desk to the muzzle.
-    const lateral =
-      side === 1 ? 0.71 + pose.read * 0.11 + pose.reach * 0.78 - sip * 0.93 : -0.58 - pose.read * 0.24 + chin * 0.52
+    const lateral = gaming
+      ? side * 0.72
+      : side === 1
+        ? 0.71 + read * 0.11 + reach * 0.78 - sip * 0.93
+        : -0.58 - read * 0.24 + chin * 0.52
     const extension = 1.02 + chin * 0.15
     mesh([
       [-0.31, 1.13, 0, 0, side * 0.53],

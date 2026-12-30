@@ -2,7 +2,6 @@ import { bear } from "./bear"
 import { mix, smooth, box, oval, poly } from "./drawing"
 
 const { sin, cos, PI } = Math
-export const arrival = 6.5
 
 // Ice bricks follow the curvature of the dome, with alternating joints.
 function dome(c) {
@@ -56,51 +55,89 @@ function island(c) {
   box(c, 0.45, -1.56, 0.55, 0.06, 0, "#ae7860")
 }
 
-export function commute(c, t, w, h, mobile) {
-  const unit = Math.min(w * (mobile ? 0.097 : 0.055), h * 0.078)
-  const cx = w * (mobile ? 0.736 : 0.78),
-    cy = h * (mobile ? 0.722 : 0.7)
+// The rocky island on the left and the igloo on the right stay in place
+// for both journeys. The waterline slopes slightly toward the horizon.
+export function coast(c, w, h, mobile) {
+  const unit = Math.min(w * (mobile ? 0.091 : 0.055), h * (mobile ? 0.067 : 0.078))
+  const cx = w * (mobile ? 0.762 : 0.78)
+  const cy = h * (mobile ? 0.718 : 0.7)
+  const shoreX = w * 0.205
+  const shoreY = h * 0.765
   c.save()
   c.translate(cx, cy)
   c.scale(unit, unit)
   island(c)
   c.restore()
-  const travel = smooth(t, -0.8, 4.8)
-  const climb = smooth(t, 3.7, 5.05)
-  const step = smooth(t, 4.56, 6.45)
-  const enter = smooth(t, 5.56, arrival)
-  const size = unit * mix(1.12, 0.51, step)
-  const x = mix(mix(w * 0.14, cx - 3.32 * unit, travel), cx - 0.82 * unit, step)
-  const waterY = cy + (0.74 + 0.28 * (1 - travel) + 0.045 * sin(t * 5)) * unit
-  const y = mix(waterY, cy + 0.19 * unit, climb)
+
   c.save()
+  c.translate(shoreX, shoreY)
+  c.scale(unit, unit)
+  const left = -shoreX / unit
+  poly(c, "#579abd", left, 0.47, left, -0.36, -0.42, -0.22, 0.22, 0.05, -0.17, 0.38, -1.11, 0.54)
+  poly(c, "#b6dfed", 0.22, 0.05, -0.17, 0.38, -1.11, 0.54, -0.67, 0.25)
+  poly(c, "#effaff", left, 0.3, left, -0.42, -0.77, -0.38, 0.22, 0.05, -0.67, 0.25)
+  poly(c, "#fff", left, -0.42, -0.77, -0.38, -1.12, -0.06, left, 0.08)
+  const rock = (x, y, r) => {
+    c.save()
+    c.translate(x, y)
+    c.scale(r, r)
+    poly(c, "#49708b", -0.89, 0, -0.36, -0.88, 0.29, -0.78, 0.82, -0.18, 0.45, 0.12)
+    poly(c, "#7f9fb5", -0.89, 0, -0.36, -0.88, 0.29, -0.78, 0.04, -0.01)
+    poly(c, "#f8ffff", -0.64, -0.52, -0.36, -0.88, 0.29, -0.78, 0.58, -0.45, 0.16, -0.54, -0.08, -0.4)
+    c.restore()
+  }
+  box(c, left + 0.66, -1.74, 0.05, 1.52, 0.02, "#735444")
+  poly(c, "#e56340", left + 0.7, -1.73, left + 1.5, -1.53, left + 0.7, -1.3)
+  poly(c, "#ffbe61", left + 0.7, -1.73, left + 1.5, -1.53, left + 0.7, -1.57)
+  rock(left + 0.32, -0.2, 0.94)
+  rock(left + 0.89, -0.13, 0.54)
+  rock(left + 0.11, 0.04, 0.36)
+  c.restore()
+  return { unit, cx, cy, shoreX, shoreY }
+}
+
+export function commute(c, elapsed, route, returning) {
+  const { unit, cx, cy, shoreX, shoreY } = route
+  // Open on a swimming stroke, including the still frame for reduced motion.
+  const t = (elapsed + 4) % 14
+  const depart = smooth(t, 0.36, 3.18)
+  const travel = smooth(t, 1.58, 12.25)
+  const arrive = smooth(t, 10.78, 13.7)
+  const swim = smooth(t, 1.7, 3.2) - smooth(t, 10.3, 11.86)
+  const progress = returning ? 1 - travel : travel
+  const onShore = returning ? arrive : 1 - depart
+  const atDoor = returning ? 1 - depart : arrive
+  const x = mix(shoreX + unit * (0.48 - 1.31 * onShore), cx - unit * (3.28 - 2.46 * atDoor), progress)
+  const y =
+    mix(shoreY, cy + 0.19 * unit, progress) + swim * unit * (0.58 + 0.25 * sin(progress * PI) + 0.05 * sin(t * 5))
+  const size = unit * (1.12 - 0.47 * onShore - 0.61 * atDoor)
+  c.save()
+  c.globalAlpha = smooth(t, 0, 0.65) - smooth(t, 13.2, 14)
   c.translate(x, y)
   c.scale(size, size)
-  const swim = 1 - climb
   if (swim > 0) {
     for (let i = 0; i < 4; i++) {
       const v = (t * 1.5 + i * 0.25) % 1
       c.strokeStyle = "rgba(238,255,255," + swim * (1 - v) * 0.8 + ")"
       c.lineWidth = 0.046
       c.beginPath()
-      c.ellipse(-1.96 * v, 0.01, 0.78 + v, 0.11 + 0.28 * v, 0, 0, 2 * PI)
+      c.ellipse((returning ? 1.96 : -1.96) * v, 0.01, 0.78 + v, 0.11 + 0.28 * v, 0, 0, 2 * PI)
       c.stroke()
     }
   }
-  c.globalAlpha = 1 - enter
-  if (climb > 0) oval(c, 0, 0.02, 1.3, 0.16, "#567e9950")
+  if (swim < 1) oval(c, 0, 0.02, 1.3, 0.16 * (1 - swim), "#567e9950")
   c.save()
   if (swim > 0) {
     c.beginPath()
-    c.rect(-3, -4, 6, 4 + 0.45 * climb)
+    c.rect(-3, -4, 6, 4 + 0.45 * (1 - swim))
     c.clip()
   }
   c.translate(0, swim * 1.47)
   bear(c, size, {
-    angle: PI - 0.24 + 1.81 * step,
+    angle: returning ? 0.24 + 1.28 * atDoor : PI - 0.24 + 1.81 * atDoor,
     swim,
     phase: t * 7,
-    stride: 0.85 * climb,
+    stride: 0.85 * (1 - swim),
     breath: 0.045 * sin(5 * t),
   })
   c.restore()
@@ -113,7 +150,7 @@ export function commute(c, t, w, h, mobile) {
     }
   }
   c.restore()
-  return t < 4.2 ? "이글루로 수영 중" : "출근 중"
+  return returning ? "섬으로 퇴근 중" : "이글루로 출근 중"
 }
 
 // Cutaway view of the same dome.
@@ -229,7 +266,7 @@ export function work(c, unit, elapsed) {
     turn: 0.037 * sin(t * 2) + 0.12 * read * sin(t * 1.84) + 0.23 * think + 0.15 * sip,
     tilt: 0.12 + 0.062 * read - 0.27 * sip - 0.34 * think + 0.023 * sin(t * 3) + 0.019 * typing * sin(t * 6),
   }
-  const { mouth } = bear(c, unit, { angle: 1.4, desk: pose, breath: 0.018 * sin(t * 2) })
+  const { mouth } = bear(c, unit, { angle: 1.4, seated: pose, breath: 0.018 * sin(t * 2) })
   box(c, -1.83, 0.04, 3.66, 0.32, 0.034, "#97583f")
   box(c, -1.93, -0.052, 3.86, 0.235, 0.038, "#713f32")
   poly(c, "#e7a66c", -1.78, -0.12, 1.78, -0.12, 1.94, 0.072, -1.94, 0.072)

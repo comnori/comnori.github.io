@@ -1,10 +1,11 @@
 // Paint the static layers once per resize or change of light.
-export function landscape(c, w, h, night, mobile, swimming) {
+export function landscape(c, w, h, night, mobile, swimming, returning) {
   let seed = 783
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const horizon = h * (mobile ? 0.61 : 0.59)
-  const sunX = w * (mobile ? 0.82 : 0.76),
-    sunY = h * (mobile ? 0.46 : 0.25)
+  const sunset = returning && !night
+  const sunX = w * (mobile ? 0.82 : sunset ? 0.625 : 0.76),
+    sunY = h * (sunset ? 0.47 : mobile ? 0.46 : 0.25)
   function gradient(top, bottom, colors) {
     const g = c.createLinearGradient(0, top, 0, bottom)
     colors.forEach((s, i) => g.addColorStop(i / (colors.length - 1), s))
@@ -24,7 +25,15 @@ export function landscape(c, w, h, night, mobile, swimming) {
     c.fillStyle = color
     c.fill()
   }
-  gradient(0, horizon + 1, night ? ["#0b1b33", "#173b62", "#498bac"] : ["#88c8e5", "#c2e6ee", "#fff4d6"])
+  gradient(
+    0,
+    horizon + 1,
+    night
+      ? ["#0b1b33", "#173b62", "#498bac"]
+      : sunset
+        ? ["#9bb4df", "#ffd0bb", "#ffb27e"]
+        : ["#88c8e5", "#c2e6ee", "#fff4d6"],
+  )
   const radius = Math.min(w * 0.065, h * 0.071)
   const glow = c.createRadialGradient(sunX, sunY, 0, sunX, sunY, radius * 5)
   glow.addColorStop(0, night ? "#affaff4a" : "#fff5cded")
@@ -108,7 +117,11 @@ export function landscape(c, w, h, night, mobile, swimming) {
     [0.987, 0.225, 0.16],
   ])
     peak(w * x, horizon, h * r, w * b)
-  gradient(horizon, h, night ? ["#143754", "#377597"] : ["#6abcca", "#228cae"])
+  gradient(
+    horizon,
+    h,
+    night ? ["#143754", "#377597"] : sunset ? ["#cc9ca0", "#5d85af", "#367897"] : ["#6abcca", "#228cae"],
+  )
   for (let i = 0; i < 190; i++) {
     const x = rand() * w,
       y = horizon + rand() * h * 0.23,
@@ -141,18 +154,18 @@ export function landscape(c, w, h, night, mobile, swimming) {
     poly(shade, 0, 0.863, 0.37, 0.89, 0.63, 0.837, 1, 0.85, 1, 1, 0, 1)
     poly(floor, 0, 0.877, 0.37, 0.902, 0.63, 0.852, 1, 0.861, 1, 1, 0, 1)
     poly(ice, 0, 0.877, 0.37, 0.902, 0.19, 1, 0, 1)
-    c.restore()
-    return
+  } else {
+    poly(shade, 0, 0.87, 0.32, 0.76, 0.34, 0.72, 0.57, 0.68, 0.87, 0.665, 1, 0.674, 1, 1, 0, 1)
+    poly(floor, 0, 0.835, 0.35, 0.755, 0.33, 0.709, 0.54, 0.658, 0.87, 0.648, 1, 0.66, 1, 1, 0, 1)
+    poly(snow, 0.33, 0.709, 0.54, 0.658, 0.87, 0.648, 0.7, 0.695, 0.35, 0.755)
+    poly(ice, 0, 0.835, 0.35, 0.755, 0.23, 0.84, 0, 0.92)
+    poly(snow, 0, 0.835, 0.35, 0.755, 0.19, 0.812)
+    poly(ice, 1, 0.695, 0.91, 0.76, 1, 0.84)
+    poly(snow, 1, 0.87, 0.67, 0.9, 0.49, 1, 1, 1)
+    poly(ice, 0, 1, 0.32, 0.928, 0.6, 1)
+    poly(floor, 0.18, 1, 0.32, 0.928, 0.43, 1)
+    poly(ice, 0.45, 0.83, 0.67, 0.845, 0.53, 0.85)
   }
-  poly(shade, 0, 0.87, 0.32, 0.76, 0.34, 0.72, 0.57, 0.68, 0.87, 0.665, 1, 0.674, 1, 1, 0, 1)
-  poly(floor, 0, 0.835, 0.35, 0.755, 0.33, 0.709, 0.54, 0.658, 0.87, 0.648, 1, 0.66, 1, 1, 0, 1)
-  poly(snow, 0.33, 0.709, 0.54, 0.658, 0.87, 0.648, 0.7, 0.695, 0.35, 0.755)
-  poly(ice, 0, 0.835, 0.35, 0.755, 0.23, 0.84, 0, 0.92)
-  poly(snow, 0, 0.835, 0.35, 0.755, 0.19, 0.812)
-  poly(ice, 1, 0.695, 0.91, 0.76, 1, 0.84)
-  poly(snow, 1, 0.87, 0.67, 0.9, 0.49, 1, 1, 1)
-  poly(ice, 0, 1, 0.32, 0.928, 0.6, 1)
-  poly(floor, 0.18, 1, 0.32, 0.928, 0.43, 1)
-  poly(ice, 0.45, 0.83, 0.67, 0.845, 0.53, 0.85)
   c.restore()
+  if (night) gradient(h * 0.83, h, ["#0f294500", "#143555ce"])
 }

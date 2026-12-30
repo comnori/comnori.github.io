@@ -28,7 +28,7 @@ const { title, home = false } = Astro.props
         const hour = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit" }))
         const root = document.documentElement
         root.dataset.mode = mode
-        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 22 || hour < 6)))
+        root.dataset.night = String(mode === "night" || (mode === "auto" && (hour >= 20 || hour < 8)))
       }
       try {
         updateLight(localStorage.getItem("light") || "auto")
@@ -122,7 +122,14 @@ const { title, home = false } = Astro.props
       document.addEventListener("keydown", e => {
         if (e.key === "Escape") menu.open = false
       })
-      setInterval(() => updateLight(document.documentElement.dataset.mode), 10000)
+      function refreshLight() {
+        if (document.documentElement.dataset.mode === "auto") updateLight("auto")
+      }
+      document.addEventListener("visibilitychange", refreshLight)
+      setTimeout(() => {
+        refreshLight()
+        setInterval(refreshLight, 60000)
+      }, 60000 - (Date.now() % 60000))
     </script>
   </body>
 </html>
