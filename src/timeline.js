@@ -1,5 +1,5 @@
 import { schedule } from "./schedule"
-import { dayMinutes, periodAt, plans, progressAt } from "./day-plan"
+import { dayMinutes, periodAt, periodDescription, plans, progressAt } from "./day-plan"
 
 function timeLabel(minutes) {
   const pad = number => String(Math.floor(number)).padStart(2, "0")
@@ -63,7 +63,7 @@ export function connectTimeline(select) {
     const time = timeLabel(minutes)
     previewTime.textContent = preview ? time : ""
     slider.value = Math.floor(minutes)
-    slider.setAttribute("aria-valuetext", time + " " + active.label + ", " + active.actions)
+    slider.setAttribute("aria-valuetext", time + " " + periodDescription(active.label, active.actions))
     panel.style.setProperty("--position", (minutes / dayMinutes) * 100 + "%")
     for (const slot of slots) {
       if (slot.day === day) slot.button.style.setProperty("--filled", progressAt(slot.period, minutes) * 100 + "%")

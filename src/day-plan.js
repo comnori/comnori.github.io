@@ -1,4 +1,5 @@
 // The clock and the interactive timeline use the same Seoul time intervals.
+export const runLabel = "강아지와 달리기"
 const sleep = { scene: "sleep", label: "수면", actions: "섬에서 잠자기" }
 const work = { scene: "work", label: "업무", actions: "노트북 작업 · 커피 · 독서 · 생각" }
 const fishing = { scene: "fishing", actions: "얼음낚시 · 식사" }
@@ -17,16 +18,16 @@ export const plans = {
   ],
   holiday: [
     { start: 0, end: 9, ...sleep },
-    { start: 9, end: 12, scene: "play", label: "놀이", actions: "공놀이 · 셔틀랜드 쉽독과 달리기" },
+    { start: 9, end: 12, scene: "play", label: "게임", actions: `게임 · ${runLabel}` },
     { start: 12, end: 13, ...fishing, label: "점심" },
     { start: 13, end: 18, ...desk },
     { start: 18, end: 19, ...fishing, label: "저녁" },
-    { start: 19, end: 24, scene: "evening", label: "여가", actions: "영화 · 게임 · 코딩 · 강아지와 달리기" },
+    { start: 19, end: 24, scene: "evening", label: "여가", actions: `영화 · 게임 · 코딩 · ${runLabel}` },
   ],
 }
 
 const cycles = {
-  play: ["ball", "run"],
+  play: ["game", "run"],
   desk: ["game", "code"],
   evening: ["movie", "game", "code", "run"],
 }
@@ -40,6 +41,11 @@ export function activityAt(scene, elapsed) {
 
 export function periodAt(day, hour) {
   return plans[day].find(({ start, end }) => hour >= start && hour < end)
+}
+
+// Avoid announcing the chapter twice when it is also the first activity.
+export function periodDescription(label, actions) {
+  return actions.split(" · ", 1)[0] === label ? actions : `${label}, ${actions}`
 }
 
 export const dayMinutes = 24 * 60

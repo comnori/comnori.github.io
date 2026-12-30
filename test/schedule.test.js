@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { activityAt, plans, periodAt, progressAt } from "../src/day-plan.js"
+import { activityAt, plans, periodAt, periodDescription, progressAt } from "../src/day-plan.js"
 import { schedule } from "../src/schedule.js"
 
 const at = (date, time) => schedule(new Date(date + "T" + time + ":00+09:00")).scene
@@ -72,9 +72,17 @@ test("Seoul midnight switches from weekday desk time to holiday sleep and back",
   assert.equal(schedule(new Date("2027-01-03T15:00:00Z")).scene, "sleep")
 })
 
+test("holiday morning and evening use the same dog run label", () => {
+  const morning = periodAt("holiday", 9)
+  const evening = periodAt("holiday", 19)
+  assert.equal(morning.label, "게임")
+  assert.equal(periodDescription(morning.label, morning.actions), "게임 · 강아지와 달리기")
+  assert.equal(periodDescription(evening.label, evening.actions), "여가, 영화 · 게임 · 코딩 · 강아지와 달리기")
+})
+
 test("each leisure cycle shows the right activities in order and repeats", () => {
   for (const [scene, actions] of Object.entries({
-    play: ["ball", "run"],
+    play: ["game", "run"],
     desk: ["game", "code"],
     evening: ["movie", "game", "code", "run"],
   })) {

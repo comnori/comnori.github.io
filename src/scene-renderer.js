@@ -3,7 +3,7 @@ import { bear } from "./bear"
 import { coast, commute, study, work, lunch } from "./igloo"
 import { atDesk, movie } from "./gaming"
 import { runTogether } from "./sheltie"
-import { activityAt } from "./day-plan"
+import { activityAt, runLabel } from "./day-plan"
 import { createSurface, oval, smooth } from "./drawing"
 
 // Every renderer owns its buffers. The worker and the main-thread fallback
@@ -25,7 +25,6 @@ export function createRenderer(canvas) {
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
     scale = mobile ? Math.min(w * 0.202, h * 0.13) : Math.min(w * 0.106, h * 0.16)
-    // Leave room for the bouncing ball, the roof or the game above the bear.
     centerX = w * (mobile ? 0.5 : 0.734)
     if (!mobile && ["play", "desk", "evening"].includes(scene)) {
       // Keep the monitor and the running pair clear of the contact buttons.
@@ -33,7 +32,7 @@ export function createRenderer(canvas) {
       scale = Math.min(scale, (w - centerX - 12) / 2.38)
     }
     const available = h * 0.807 - introBottom - 14
-    if (mobile) scale = Math.min(scale, available / (scene === "play" ? 3.2 : 2.75))
+    if (mobile) scale = Math.min(scale, available / 2.75)
 
     const indoors = scene === "work" || scene === "lunch"
     if (indoors) scale = mobile ? Math.min(w * 0.184, h * 0.106, available / 3.25) : Math.min(w * 0.094, h * 0.134)
@@ -119,13 +118,9 @@ export function createRenderer(canvas) {
           lunch(c, scale, elapsed)
           label = "샌드위치 먹는 중"
           break
-        case "ball":
-          play()
-          label = "공놀이 중"
-          break
         case "run":
           runTogether(c, scale, elapsed, night)
-          label = "강아지와 달리는 중"
+          label = runLabel
           break
         case "game":
         case "code":
@@ -156,46 +151,6 @@ export function createRenderer(canvas) {
     return label
   }
 
-  function play() {
-    const t = elapsed
-    const flight = (t / 1.4) % 1
-    const height = 4 * flight * (1 - flight)
-    const run = (2 * PI * t) / 8.4
-    const dx = 0.28 + 0.42 * cos(run)
-    const hop = 0.14 * Math.max(0, sin(PI * flight * 2))
-    c.scale(0.9, 0.9)
-    c.translate(dx, 0)
-    oval(c, 0.18, 0, 1.81, 0.21, "#497ca443")
-    c.translate(0, -hop)
-    const {
-      nose: [x, y],
-    } = bear(c, 0.9 * scale, {
-      angle: 0.64 + 0.12 * cos(run),
-      phase: run * 4,
-      stride: Math.abs(sin(run)) * 0.74,
-      bow: 0.16 - 0.34 * height,
-      breath: 0.012 * sin(t * 3),
-    })
-    const bx = x + height * 0.27 * cos((PI * t) / 1.4)
-    oval(c, bx, 0.13 + hop, 0.32 - height * 0.09, 0.079, "#4383a936")
-    c.translate(bx, y - 0.36 - 0.74 * height)
-    c.rotate(t * 1.7)
-    const r = 0.365
-    for (let i = 0; i < 8; i++) {
-      c.beginPath()
-      c.moveTo(0.105, -0.122)
-      c.arc(0, 0, r, (i * PI) / 4, ((i + 1) * PI) / 4 + 0.01)
-      c.fillStyle = ["#f05e3e", "#fff6d9", "#109da6", "#ffbd43"][i % 4]
-      c.fill()
-    }
-    oval(c, 0.105, -0.122, 0.064, 0.064, "#fffbe5")
-    c.rotate(-t * 1.7)
-    const gloss = c.createRadialGradient(-0.14, -0.15, 0.04, 0, 0, 0.37)
-    gloss.addColorStop(0, "#ffffffad")
-    gloss.addColorStop(0.53, "#ffffff00")
-    gloss.addColorStop(1, "#1e365d5c")
-    oval(c, 0, 0, r, r, gloss)
-  }
   function iceBear(pose) {
     oval(c, 0, 0.025, 1.39, 0.16, night ? "#19355185" : "#5487a74d")
     if (night) c.filter = "brightness(.87) saturate(.8)"

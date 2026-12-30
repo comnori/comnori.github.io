@@ -1,6 +1,6 @@
 ---
 import { RotateCcw } from "@lucide/astro"
-import { dayMinutes, plans } from "../day-plan"
+import { dayMinutes, periodDescription, plans } from "../day-plan"
 const hour = value => String(value).padStart(2, "0")
 ---
 
@@ -57,7 +57,7 @@ const hour = value => String(value).padStart(2, "0")
             data-scene={scene}
             data-start={start}
             style={`--start: ${start}; --hours: ${end - start}`}
-            aria-label={start + "시부터 " + end + "시까지 " + label + ", " + actions + " 재생"}>
+            aria-label={`${start}시부터 ${end}시까지 ${periodDescription(label, actions)} 재생`}>
             <span class="segment"></span>
             <span class="period">
               <span class="hours">
